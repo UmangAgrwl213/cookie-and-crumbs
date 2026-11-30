@@ -40,6 +40,7 @@ type CartWithItems = Prisma.CartGetPayload<{ include: typeof cartInclude }>;
 export interface SerializedCartItem {
   itemId: string;
   productId: string;
+  variantId?: string;
   name: string;
   slug: string;
   quantity: number;
@@ -49,11 +50,12 @@ export interface SerializedCartItem {
 }
 
 export function serializeCart(cart: CartWithItems | null) {
-  if (!cart) return { cartId: null, items: [], subtotalCents: 0, currency: "USD" };
+  if (!cart) return { cartId: null, items: [], subtotalCents: 0, currency: "INR" };
 
   const items: SerializedCartItem[] = cart.items.map((item) => ({
     itemId: item.id,
     productId: item.productId,
+    variantId: item.variantId ?? undefined,
     name: item.product.name,
     slug: item.product.slug,
     quantity: item.quantity,

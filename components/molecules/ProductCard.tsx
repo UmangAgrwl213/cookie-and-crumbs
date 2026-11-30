@@ -50,6 +50,7 @@ export function ProductCard({
 }: ProductCardProps) {
   const [added, setAdded] = useState(false);
   const addItem = useCartStore((s) => s.addItem);
+  const setCart = useCartStore((s) => s.setCart);
 
   const isSoldOut = product.badge === "sold-out";
   const showQuickAdd = !isSoldOut && (Boolean(onQuickAdd) || enableQuickAdd);
@@ -77,7 +78,14 @@ export function ProductCard({
           variantId: product.defaultVariantId,
           quantity: 1,
         }),
-      }).catch(() => undefined);
+      })
+        .then((res) => (res.ok ? res.json() : null))
+        .then((data) => {
+          if (data?.cartId && Array.isArray(data.items)) {
+            setCart(data.cartId, data.items);
+          }
+        })
+        .catch(() => undefined);
     }
     setAdded(true);
     setTimeout(() => setAdded(false), 1400);

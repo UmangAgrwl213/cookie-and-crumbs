@@ -34,6 +34,14 @@ interface CartState {
   itemCount: () => number;
 }
 
+function stableConfig(config: Record<string, unknown> | undefined): string {
+  if (!config) return "";
+  const entries = Object.entries(config)
+    .filter(([, v]) => v !== undefined && v !== "")
+    .sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0));
+  return entries.length === 0 ? "" : JSON.stringify(Object.fromEntries(entries));
+}
+
 export const useCartStore = create<CartState>()(
   persist(
     (set, get) => ({
@@ -47,8 +55,8 @@ export const useCartStore = create<CartState>()(
           const existingIndex = state.items.findIndex(
             (i) =>
               i?.productId === item?.productId &&
-              i.variantId === item.variantId &&
-              JSON.stringify(i.config) === JSON.stringify(item.config)
+              (i.variantId ?? null) === (item.variantId ?? null) &&
+              stableConfig(i.config) === stableConfig(item.config)
           );
           if (existingIndex >= 0) {
             const newItems = [...state.items];
@@ -87,8 +95,8 @@ export const useCartStore = create<CartState>()(
             const exists = merged.some(
               (s) =>
                 s?.productId === localItem?.productId &&
-                s.variantId === localItem.variantId &&
-                JSON.stringify(s.config) === JSON.stringify(localItem.config)
+                (s.variantId ?? null) === (localItem.variantId ?? null) &&
+                stableConfig(s.config) === stableConfig(localItem.config)
             );
             if (!exists) merged.push(localItem);
           }
