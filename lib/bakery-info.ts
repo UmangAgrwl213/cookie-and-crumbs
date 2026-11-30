@@ -5,7 +5,7 @@ export const BAKERY_INFO = {
   cityStateZip: "Madhepura, Bihar",
   fullAddress: "Cookie & Crumbs, Madhepura, Bihar, India",
   phone: "+91 98765 43210",
-  email: "hello@cookieandcrumbs.com",
+  email: "umangagrawal237@gmail.com",
   hours: "Mon–Sat 9am–8pm • Sun 10am–6pm",
   instagramUrl: "https://www.instagram.com/cookie_and_crumbs0/",
   mapsQueryUrl: "https://maps.app.goo.gl/BPArc3oXpFuz3UkQA",

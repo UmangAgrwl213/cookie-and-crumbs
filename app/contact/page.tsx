@@ -1,14 +1,22 @@
 import { Button } from "@/components/atoms/Button";
 import { Input } from "@/components/atoms/Input";
+import { BAKERY_INFO } from "@/lib/bakery-info";
 
 export default function ContactPage() {
   return (
     <div className="container-tight py-16">
       <div className="max-w-2xl">
         <p className="text-sm font-medium uppercase tracking-wider text-primary mb-4">Get in Touch</p>
-        <h1 className="font-display text-4xl font-medium mb-6">Contact Us</h1>
-        <p className="text-muted-foreground mb-8">
+        <h1 className="font-display text-4xl font-medium mb-4">Contact Us</h1>
+        <p className="text-muted-foreground mb-4">
           Have a question about a custom order, dietary needs, or wholesale? We&rsquo;d love to hear from you.
+        </p>
+        <p className="text-sm text-muted-foreground mb-8">
+          Email us directly at{" "}
+          <a href={`mailto:${BAKERY_INFO.email}`} className="font-medium text-primary underline underline-offset-4">
+            {BAKERY_INFO.email}
+          </a>{" "}
+          or call {BAKERY_INFO.phone}.
         </p>
         <form className="space-y-4">
           <div>

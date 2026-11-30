@@ -1,4 +1,5 @@
 import { InfoPageShell } from "@/components/molecules/InfoPageShell";
+import { BAKERY_INFO } from "@/lib/bakery-info";
 
 export default function ReturnsPage() {
   return (
@@ -9,7 +10,7 @@ export default function ReturnsPage() {
       sections={[
         {
           heading: "Damaged or Incorrect Orders",
-          body: "If your order arrives damaged in transit or isn't what you ordered, send a photo to hello@cookieandcrumbs.com within 24 hours of delivery and we will remake or refund it promptly.",
+          body: `If your order arrives damaged in transit or isn't what you ordered, send a photo to ${BAKERY_INFO.email} within 24 hours of delivery and we will remake or refund it promptly.`,
         },
         {
           heading: "Cancellations & Rescheduling",

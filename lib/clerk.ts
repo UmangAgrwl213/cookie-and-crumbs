@@ -30,7 +30,7 @@ export async function requireAuth(): Promise<string> {
 }
 
 export const ADMIN_EMAILS = new Set(
-  (process.env.ADMIN_EMAILS ?? "umangagrawal213@gmail.com")
+  (process.env.ADMIN_EMAILS ?? "umangagrawal213@gmail.com,umangagrawal237@gmail.com")
     .split(",")
     .map((e) => e.trim().toLowerCase())
     .filter(Boolean)

@@ -1,4 +1,5 @@
 import { InfoPageShell } from "@/components/molecules/InfoPageShell";
+import { BAKERY_INFO } from "@/lib/bakery-info";
 
 export default function PrivacyPage() {
   return (
@@ -13,7 +14,7 @@ export default function PrivacyPage() {
         },
         {
           heading: "Your Choices",
-          body: "You may request access to or deletion of your account data at any time by contacting hello@cookieandcrumbs.com.",
+          body: `You may request access to or deletion of your account data at any time by contacting ${BAKERY_INFO.email}.`,
         },
       ]}
     />
