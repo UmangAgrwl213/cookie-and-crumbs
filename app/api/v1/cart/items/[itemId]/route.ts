@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { getSessionId } from "@/lib/session";
 import { updateCartItemSchema } from "@/lib/schemas/cart";
-import { removeItem, updateItem } from "@/lib/services/cart";
+import { updateItem } from "@/lib/services/cart";
 import { getOrSyncDbUserId } from "@/lib/services/user";
 
 type Params = Promise<{ itemId: string }>;
@@ -20,7 +20,7 @@ async function verifyCartOwnership(itemId: string, userId: string | null, sessio
 
 export async function PATCH(request: NextRequest, { params }: { params: Params }) {
   const { itemId } = await params;
-  const userId = await getOrSyncDbUserId().catch(() => null);
+  const userId = await getOrSyncDbUserId();
   const sessionId = userId ? undefined : await getSessionId();
 
   if (!(await verifyCartOwnership(itemId, userId, sessionId))) {
@@ -46,17 +46,18 @@ export async function PATCH(request: NextRequest, { params }: { params: Params }
 
 export async function DELETE(_request: NextRequest, { params }: { params: Params }) {
   const { itemId } = await params;
-  const userId = await getOrSyncDbUserId().catch(() => null);
-  const sessionId = userId ? undefined : await getSessionId();
-
-  if (!(await verifyCartOwnership(itemId, userId, sessionId))) {
-    return NextResponse.json({ error: { code: "NOT_FOUND", message: "Cart item not found" } }, { status: 404 });
-  }
-
   try {
-    await removeItem(itemId);
+    const userId = await getOrSyncDbUserId();
+    const sessionId = userId ? undefined : await getSessionId();
+    if (!userId && !sessionId) {
+      return NextResponse.json({ error: { code: "NOT_FOUND", message: "Cart session not found" } }, { status: 404 });
+    }
+
+    await prisma.cartItem.deleteMany({
+      where: { id: itemId, cart: userId ? { userId } : { sessionId } },
+    });
     return NextResponse.json({ ok: true });
   } catch {
-    return NextResponse.json({ error: { code: "NOT_FOUND", message: "Cart item not found" } }, { status: 404 });
+    return NextResponse.json({ error: { code: "INTERNAL", message: "Could not remove cart item" } }, { status: 500 });
   }
 }

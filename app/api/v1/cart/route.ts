@@ -6,7 +6,7 @@ import { addItem, getCart } from "@/lib/services/cart";
 import { getOrSyncDbUserId } from "@/lib/services/user";
 
 export async function GET() {
-  const userId = await getOrSyncDbUserId().catch(() => null);
+  const userId = await getOrSyncDbUserId();
   const sessionId = userId ? undefined : await getOrCreateSessionId();
   const cart = await getCart(userId, sessionId);
   return NextResponse.json(cart);
@@ -22,7 +22,7 @@ export async function POST(request: Request) {
     );
   }
 
-  const userId = await getOrSyncDbUserId().catch(() => null);
+  const userId = await getOrSyncDbUserId();
   const sessionId = userId ? undefined : await getOrCreateSessionId();
 
   try {

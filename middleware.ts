@@ -24,6 +24,8 @@ const isPublicRoute = createRouteMatcher([
   "/press",
   "/custom",
   "/gift-cards",
+  "/api/v1/cart",
+  "/api/v1/cart/items/:itemId",
   "/privacy",
   "/terms",
   "/cookies",
