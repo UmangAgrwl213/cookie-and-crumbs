@@ -386,7 +386,7 @@ export function ProductInfo({ product, rating }: ProductInfoProps) {
         </li>
         <li className="flex items-center gap-2">
           <Check className="h-4 w-4 text-primary" aria-hidden="true" />
-          Free delivery over $50
+          Free delivery over ₹999
         </li>
       </ul>
     </div>

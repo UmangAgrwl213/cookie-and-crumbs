@@ -2,8 +2,7 @@ import Link from "next/link";
 import { unstable_cache } from "next/cache";
 import { notFound } from "next/navigation";
 import { prisma } from "@/lib/prisma";
-import { FilterSidebar } from "@/components/molecules/FilterSidebar";
-import { ProductGrid } from "@/components/molecules/ProductGrid";
+import { CategoryCatalog } from "@/components/molecules/CategoryCatalog";
 import { cn } from "@/lib/utils";
 
 export const revalidate = 60;
@@ -122,21 +121,22 @@ export default async function CategoryPage({ params }: PageProps) {
         ))}
       </nav>
 
-      <div className="grid grid-cols-1 gap-8 lg:grid-cols-[280px_1fr]">
-        <FilterSidebar facets={flavors} priceRange={priceRange} />
-        <ProductGrid
-          initialProducts={products.map((p) => ({
-            id: p.id,
-            slug: p.slug,
-            name: p.name,
-            priceCents: p.basePriceCents,
-            defaultVariantId: p.variants[0]?.id,
-            image: p.images[0]
-              ? { publicId: p.images[0].publicId, alt: p.images[0].alt }
-              : undefined,
-          }))}
-        />
-      </div>
+      <CategoryCatalog
+        facets={flavors}
+        priceRange={priceRange}
+        products={products.map((p) => ({
+          id: p.id,
+          slug: p.slug,
+          name: p.name,
+          priceCents: p.basePriceCents,
+          defaultVariantId: p.variants[0]?.id,
+          flavors: p.variants.map((v) => v.flavor),
+          isFeatured: p.isFeatured,
+          image: p.images[0]
+            ? { publicId: p.images[0].publicId, alt: p.images[0].alt }
+            : undefined,
+        }))}
+      />
     </div>
   );
 }
