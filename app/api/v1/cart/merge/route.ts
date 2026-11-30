@@ -1,14 +1,15 @@
 import { NextResponse } from "next/server";
 import { Prisma } from "@prisma/client";
-import { getCurrentUserId } from "@/lib/clerk";
 import { prisma } from "@/lib/prisma";
 import { getSessionId } from "@/lib/session";
 import { mergeCartSchema } from "@/lib/schemas/cart";
 import { cartInclude, serializeCart, stableStringify } from "@/lib/services/cart";
 import { revalidatePrices } from "@/lib/services/pricing";
+import { syncCurrentUser } from "@/lib/services/user";
 
 export async function POST(request: Request) {
-  const userId = await getCurrentUserId();
+  const dbUser = await syncCurrentUser().catch(() => null);
+  const userId = dbUser?.id ?? null;
   if (!userId) {
     return NextResponse.json(
       { error: { code: "UNAUTHORIZED", message: "Sign in required" } },

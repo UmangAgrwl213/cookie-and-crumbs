@@ -1,9 +1,9 @@
 import { NextRequest, NextResponse } from "next/server";
-import { getCurrentUserId } from "@/lib/clerk";
 import { prisma } from "@/lib/prisma";
 import { getSessionId } from "@/lib/session";
 import { updateCartItemSchema } from "@/lib/schemas/cart";
 import { removeItem, updateItem } from "@/lib/services/cart";
+import { syncCurrentUser } from "@/lib/services/user";
 
 type Params = Promise<{ itemId: string }>;
 
@@ -20,7 +20,8 @@ async function verifyCartOwnership(itemId: string, userId: string | null, sessio
 
 export async function PATCH(request: NextRequest, { params }: { params: Params }) {
   const { itemId } = await params;
-  const userId = await getCurrentUserId();
+  const dbUser = await syncCurrentUser().catch(() => null);
+  const userId = dbUser?.id ?? null;
   const sessionId = userId ? undefined : await getSessionId();
 
   if (!(await verifyCartOwnership(itemId, userId, sessionId))) {
@@ -46,7 +47,8 @@ export async function PATCH(request: NextRequest, { params }: { params: Params }
 
 export async function DELETE(_request: NextRequest, { params }: { params: Params }) {
   const { itemId } = await params;
-  const userId = await getCurrentUserId();
+  const dbUser = await syncCurrentUser().catch(() => null);
+  const userId = dbUser?.id ?? null;
   const sessionId = userId ? undefined : await getSessionId();
 
   if (!(await verifyCartOwnership(itemId, userId, sessionId))) {

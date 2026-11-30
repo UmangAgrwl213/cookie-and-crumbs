@@ -1,14 +1,15 @@
 import { NextResponse } from "next/server";
-import { getCurrentUserId } from "@/lib/clerk";
 import { prisma } from "@/lib/prisma";
 import { getOrCreateSessionId } from "@/lib/session";
 import { addCartItemSchema } from "@/lib/schemas/cart";
 import { addItem, getCart } from "@/lib/services/cart";
+import { syncCurrentUser } from "@/lib/services/user";
 
 export async function GET() {
-  const userId = await getCurrentUserId();
+  const dbUser = await syncCurrentUser().catch(() => null);
+  const userId = dbUser?.id ?? null;
   const sessionId = userId ? undefined : await getOrCreateSessionId();
-  const cart = await getCart(userId ?? null, sessionId);
+  const cart = await getCart(userId, sessionId);
   return NextResponse.json(cart);
 }
 
@@ -22,7 +23,8 @@ export async function POST(request: Request) {
     );
   }
 
-  const userId = await getCurrentUserId();
+  const dbUser = await syncCurrentUser().catch(() => null);
+  const userId = dbUser?.id ?? null;
   const sessionId = userId ? undefined : await getOrCreateSessionId();
 
   try {
