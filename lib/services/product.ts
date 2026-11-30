@@ -1,6 +1,6 @@
 import { Prisma } from "@prisma/client";
 import { unstable_cache } from "next/cache";
-import { prisma } from "@/lib/prisma";
+import { prisma, withDbRetry } from "@/lib/prisma";
 import type { ProductQuery } from "@/lib/schemas/product";
 
 const cardInclude = {
@@ -54,13 +54,15 @@ export const getProducts = unstable_cache(
             ? { createdAt: "desc" }
             : { isFeatured: "desc" };
 
-    const products = await prisma.product.findMany({
-      where,
-      include: cardInclude,
-      orderBy,
-      take: limit + 1,
-      ...(cursor ? { skip: 1, cursor: { id: cursor } } : {}),
-    });
+    const products = await withDbRetry(() =>
+      prisma.product.findMany({
+        where,
+        include: cardInclude,
+        orderBy,
+        take: limit + 1,
+        ...(cursor ? { skip: 1, cursor: { id: cursor } } : {}),
+      })
+    );
 
     const hasMore = products.length > limit;
     const page = hasMore ? products.slice(0, limit) : products;
@@ -76,14 +78,16 @@ export const getProducts = unstable_cache(
 
 export const getProductBySlug = unstable_cache(
   async (slug: string) => {
-    const product = await prisma.product.findUnique({
-      where: { slug },
-      include: {
-        category: true,
-        images: { orderBy: { sortOrder: "asc" } },
-        variants: { orderBy: { sortOrder: "asc" } },
-      },
-    });
+    const product = await withDbRetry(() =>
+      prisma.product.findUnique({
+        where: { slug },
+        include: {
+          category: true,
+          images: { orderBy: { sortOrder: "asc" } },
+          variants: { orderBy: { sortOrder: "asc" } },
+        },
+      })
+    );
     return product;
   },
   ["product-by-slug"],
@@ -92,11 +96,13 @@ export const getProductBySlug = unstable_cache(
 
 export const getRelatedProducts = unstable_cache(
   async (productId: string, categoryId: string, limit = 4) => {
-    return prisma.product.findMany({
-      where: { isActive: true, categoryId, id: { not: productId } },
-      include: cardInclude,
-      take: limit,
-    });
+    return withDbRetry(() =>
+      prisma.product.findMany({
+        where: { isActive: true, categoryId, id: { not: productId } },
+        include: cardInclude,
+        take: limit,
+      })
+    );
   },
   ["related-products"],
   { revalidate: 120, tags: ["catalog"] }
