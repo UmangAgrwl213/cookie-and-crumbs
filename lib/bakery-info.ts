@@ -1,11 +1,12 @@
 export const BAKERY_INFO = {
   name: "Cookie & Crumbs",
   tagline: "100% eggless artisanal baking, crafted with love.",
-  addressLine1: "12 Indiranagar 100 Feet Road",
-  cityStateZip: "Bengaluru, Karnataka 560038",
-  fullAddress: "12 Indiranagar 100 Feet Road, Bengaluru, Karnataka 560038, India",
+  addressLine1: "Madhepura",
+  cityStateZip: "Madhepura, Bihar",
+  fullAddress: "Cookie & Crumbs, Madhepura, Bihar, India",
   phone: "+91 98765 43210",
   email: "hello@cookieandcrumbs.com",
   hours: "Mon–Sat 9am–8pm • Sun 10am–6pm",
-  mapsQueryUrl: "https://maps.google.com/?q=Cookie+and+Crumbs+Bakery+Bengaluru",
+  mapsQueryUrl: "https://maps.app.goo.gl/BPArc3oXpFuz3UkQA",
+  mapsEmbedUrl: "https://www.google.com/maps?q=25.9151047,86.7886661&z=17&output=embed",
 } as const;
