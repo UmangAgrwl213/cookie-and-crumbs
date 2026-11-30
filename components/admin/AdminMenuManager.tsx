@@ -517,6 +517,9 @@ export function AdminMenuManager({
 
         <div className="flex flex-wrap items-center gap-3">
           <Button asChild variant="outline">
+            <Link href="/admin/orders">Orders &amp; Payments</Link>
+          </Button>
+          <Button asChild variant="outline">
             <Link href="/category/all">View Storefront</Link>
           </Button>
           <Button variant="outline" onClick={() => setIsCategoryModalOpen(true)}>
