@@ -3,11 +3,10 @@ import { prisma } from "@/lib/prisma";
 import { getOrCreateSessionId } from "@/lib/session";
 import { addCartItemSchema } from "@/lib/schemas/cart";
 import { addItem, getCart } from "@/lib/services/cart";
-import { syncCurrentUser } from "@/lib/services/user";
+import { getOrSyncDbUserId } from "@/lib/services/user";
 
 export async function GET() {
-  const dbUser = await syncCurrentUser().catch(() => null);
-  const userId = dbUser?.id ?? null;
+  const userId = await getOrSyncDbUserId().catch(() => null);
   const sessionId = userId ? undefined : await getOrCreateSessionId();
   const cart = await getCart(userId, sessionId);
   return NextResponse.json(cart);
@@ -23,8 +22,7 @@ export async function POST(request: Request) {
     );
   }
 
-  const dbUser = await syncCurrentUser().catch(() => null);
-  const userId = dbUser?.id ?? null;
+  const userId = await getOrSyncDbUserId().catch(() => null);
   const sessionId = userId ? undefined : await getOrCreateSessionId();
 
   try {

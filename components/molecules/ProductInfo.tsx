@@ -92,7 +92,6 @@ export function ProductInfo({ product, rating }: ProductInfoProps) {
       giftNote: giftNote.trim() || undefined,
     };
 
-    setStatus("saving");
     setError(null);
     setSyncing(true);
 
@@ -106,6 +105,10 @@ export function ProductInfo({ product, rating }: ProductInfoProps) {
       config,
     });
 
+    setStatus("added");
+    openCart();
+    window.setTimeout(() => setStatus("idle"), 1800);
+
     try {
       const response = await fetch("/api/v1/cart", {
         method: "POST",
@@ -118,19 +121,14 @@ export function ProductInfo({ product, rating }: ProductInfoProps) {
         }),
       });
 
-      if (!response.ok) throw new Error("We could not add that to your cart.");
+      if (!response.ok) throw new Error("We could not sync that to your cart.");
 
       const data = (await response.json()) as {
         cartId: string | null;
         items: Parameters<typeof setCart>[1];
       };
       if (data.cartId) setCart(data.cartId, data.items);
-
-      setStatus("added");
-      openCart();
-      window.setTimeout(() => setStatus("idle"), 2000);
     } catch (cause) {
-      setStatus("error");
       setError(cause instanceof Error ? cause.message : "Something went wrong.");
     } finally {
       setSyncing(false);
