@@ -47,13 +47,13 @@ const products = [
     name: "Classic Chocolate Chip",
     description:
       "The one we are known for. European butter, brown sugar, and a generous amount of dark chocolate, rested for 36 hours so the centre stays molten.",
-    basePriceCents: 480,
+    basePriceCents: 18000,
     leadTimeDays: 1,
     isFeatured: true,
     sortOrder: 0,
     variants: [
-      { name: "Single", flavor: "Dark Chocolate", priceCents: 480, sortOrder: 0 },
-      { name: "Dozen", flavor: "Dark Chocolate", priceCents: 5200, sortOrder: 1 },
+      { name: "Single", flavor: "Dark Chocolate", priceCents: 18000, sortOrder: 0 },
+      { name: "Dozen", flavor: "Dark Chocolate", priceCents: 195000, sortOrder: 1 },
     ],
   },
   {
@@ -62,13 +62,13 @@ const products = [
     name: "Brown Butter Toffee",
     description:
       "Browned butter carries a deeper caramel note, balanced with crisp toffee shards and a pinch of flaky salt.",
-    basePriceCents: 520,
+    basePriceCents: 19500,
     leadTimeDays: 1,
     isFeatured: true,
     sortOrder: 1,
     variants: [
-      { name: "Single", flavor: "Toffee", priceCents: 520, sortOrder: 0 },
-      { name: "Dozen", flavor: "Toffee", priceCents: 5600, sortOrder: 1 },
+      { name: "Single", flavor: "Toffee", priceCents: 19500, sortOrder: 0 },
+      { name: "Dozen", flavor: "Toffee", priceCents: 210000, sortOrder: 1 },
     ],
   },
   {
@@ -77,13 +77,13 @@ const products = [
     name: "Pistachio & Rose",
     description:
       "Pistachio cream folded through a soft dough, finished with a few drops of rosewater and crushed pistachio.",
-    basePriceCents: 560,
+    basePriceCents: 22000,
     leadTimeDays: 1,
     isFeatured: false,
     sortOrder: 2,
     variants: [
-      { name: "Single", flavor: "Pistachio", priceCents: 560, sortOrder: 0 },
-      { name: "Dozen", flavor: "Pistachio", priceCents: 6000, sortOrder: 1 },
+      { name: "Single", flavor: "Pistachio", priceCents: 22000, sortOrder: 0 },
+      { name: "Dozen", flavor: "Pistachio", priceCents: 240000, sortOrder: 1 },
     ],
   },
   {
@@ -91,14 +91,14 @@ const products = [
     slug: "burnt-sugar-cheesecake",
     name: "Burnt Sugar Cheesecake",
     description:
-      "A Basque-style cheesecake set on a burnt sugar base, with a hard caramel top and no graham cracker in sight.",
-    basePriceCents: 6500,
+      "A Basque-style cheesecake set on a burnt sugar base, with a hard caramel top and no biscuit crust in sight.",
+    basePriceCents: 165000,
     leadTimeDays: 2,
     isFeatured: true,
     sortOrder: 0,
     variants: [
-      { name: "6 inch", flavor: "Burnt Sugar", priceCents: 6500, sortOrder: 0 },
-      { name: "9 inch", flavor: "Burnt Sugar", priceCents: 9200, sortOrder: 1 },
+      { name: "500 g", flavor: "Burnt Sugar", priceCents: 165000, sortOrder: 0 },
+      { name: "1 kg", flavor: "Burnt Sugar", priceCents: 245000, sortOrder: 1 },
     ],
   },
   {
@@ -106,14 +106,14 @@ const products = [
     slug: "espresso-tiramisu",
     name: "Espresso Tiramisu",
     description:
-      "Espresso-soaked ladyfingers layered with mascarpone cream, dusted with cocoa hours before it reaches you.",
-    basePriceCents: 7200,
+      "Espresso-soaked sponge layered with mascarpone cream, dusted with cocoa hours before it reaches you.",
+    basePriceCents: 185000,
     leadTimeDays: 2,
     isFeatured: true,
     sortOrder: 1,
     variants: [
-      { name: "6 inch", flavor: "Espresso", priceCents: 7200, sortOrder: 0 },
-      { name: "9 inch", flavor: "Espresso", priceCents: 10200, sortOrder: 1 },
+      { name: "500 g", flavor: "Espresso", priceCents: 185000, sortOrder: 0 },
+      { name: "1 kg", flavor: "Espresso", priceCents: 275000, sortOrder: 1 },
     ],
   },
   {
@@ -122,11 +122,11 @@ const products = [
     name: "Morning Bun",
     description:
       "Croissant dough rolled with cinnamon sugar and baked in a honeycomb mould until the edges caramelise.",
-    basePriceCents: 550,
+    basePriceCents: 19000,
     leadTimeDays: 1,
     isFeatured: true,
     sortOrder: 0,
-    variants: [{ name: "Regular", flavor: "Cinnamon", priceCents: 550, sortOrder: 0 }],
+    variants: [{ name: "Regular", flavor: "Cinnamon", priceCents: 19000, sortOrder: 0 }],
   },
   {
     categorySlug: "pastries",
@@ -134,11 +134,11 @@ const products = [
     name: "Preserve Danish",
     description:
       "Laminated pastry filled with our own seasonal preserve and finished with cream cheese icing.",
-    basePriceCents: 620,
+    basePriceCents: 22000,
     leadTimeDays: 1,
     isFeatured: false,
     sortOrder: 1,
-    variants: [{ name: "Regular", flavor: "Preserve Red", priceCents: 620, sortOrder: 0 }],
+    variants: [{ name: "Regular", flavor: "Preserve Red", priceCents: 22000, sortOrder: 0 }],
   },
   {
     categorySlug: "preserves",
@@ -146,22 +146,22 @@ const products = [
     name: "Strawberry Preserve",
     description:
       "Whole strawberries cooked gently with lemon and cane sugar. Tends and pips intact.",
-    basePriceCents: 1400,
+    basePriceCents: 45000,
     leadTimeDays: 1,
     isFeatured: false,
     sortOrder: 0,
-    variants: [{ name: "8 oz jar", flavor: "Strawberry", priceCents: 1400, sortOrder: 0 }],
+    variants: [{ name: "225 g jar", flavor: "Strawberry", priceCents: 45000, sortOrder: 0 }],
   },
   {
     categorySlug: "preserves",
     slug: "apricot-preserve",
     name: "Apricot Preserve",
     description: "Late-season apricots with a splash of vanilla and no pectin.",
-    basePriceCents: 1400,
+    basePriceCents: 48000,
     leadTimeDays: 1,
     isFeatured: false,
     sortOrder: 1,
-    variants: [{ name: "8 oz jar", flavor: "Apricot", priceCents: 1400, sortOrder: 0 }],
+    variants: [{ name: "225 g jar", flavor: "Apricot", priceCents: 48000, sortOrder: 0 }],
   },
   {
     categorySlug: "gift-boxes",
@@ -169,13 +169,13 @@ const products = [
     name: "Signature Gift Box",
     description:
       "Twelve cookies, four morning buns, and a jar of preserve, packed in a keepsake box with a handwritten card.",
-    basePriceCents: 9500,
+    basePriceCents: 220000,
     leadTimeDays: 3,
     isFeatured: true,
     sortOrder: 0,
     variants: [
-      { name: "Serves 6", flavor: "Baker's Choice", priceCents: 9500, sortOrder: 0 },
-      { name: "Serves 12", flavor: "Baker's Choice", priceCents: 16500, sortOrder: 1 },
+      { name: "Serves 6", flavor: "Baker's Choice", priceCents: 220000, sortOrder: 0 },
+      { name: "Serves 12", flavor: "Baker's Choice", priceCents: 390000, sortOrder: 1 },
     ],
   },
 ];
@@ -222,7 +222,7 @@ async function main() {
     });
 
     await prisma.productVariant.deleteMany({ where: { productId: record.id } });
-    await prisma.product.createMany({
+    await prisma.productVariant.createMany({
       data: variants.map((variant) => ({ ...variant, productId: record.id })),
     });
 

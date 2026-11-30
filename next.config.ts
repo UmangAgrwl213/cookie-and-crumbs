@@ -4,11 +4,16 @@ import path from "path";
 const nextConfig: NextConfig = {
   reactStrictMode: true,
   images: {
+    unoptimized: true,
     remotePatterns: [
       {
         protocol: "https",
         hostname: "res.cloudinary.com",
         pathname: "/cookie-and-crumbs/**",
+      },
+      {
+        protocol: "https",
+        hostname: "**",
       },
       {
         protocol: "https",
