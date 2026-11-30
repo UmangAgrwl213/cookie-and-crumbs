@@ -6,12 +6,13 @@ import { Button } from "@/components/atoms/Button";
 import { useProducts } from "@/lib/hooks/use-products";
 import Link from "next/link";
 
-interface FeaturedProduct {
+export interface FeaturedProduct {
   id: string;
   slug: string;
   name: string;
   priceCents: number;
   compareAtCents?: number;
+  defaultVariantId?: string;
   image?: ProductCardImage;
   badge?: "new" | "limited" | "sold-out" | "bestseller";
   rating?: { average: number; count: number };
@@ -53,14 +54,17 @@ const FALLBACK_PRODUCTS: FeaturedProduct[] = [
   },
 ];
 
-export function FeaturedCollection() {
+export function FeaturedCollection({ initialProducts }: { initialProducts?: FeaturedProduct[] }) {
+  const hasInitial = Boolean(initialProducts && initialProducts.length > 0);
   const { data, isLoading, isError } = useProducts({ sort: "featured", limit: 8 });
-  const products =
-    data?.products && data.products.length > 0
+  const products = hasInitial
+    ? initialProducts!
+    : data?.products && data.products.length > 0
       ? data.products
       : isError || !isLoading
         ? FALLBACK_PRODUCTS
         : [];
+  const showSkeleton = !hasInitial && isLoading;
 
   return (
     <section className="container-tight py-16 md:py-24" aria-labelledby="featured-heading">
@@ -77,7 +81,7 @@ export function FeaturedCollection() {
       </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-x-6 gap-y-10">
-        {isLoading
+        {showSkeleton
           ? Array.from({ length: 4 }).map((_, i) => (
               <div key={i} className="flex flex-col gap-3">
                 <SkeletonBlock width="100%" height={300} />

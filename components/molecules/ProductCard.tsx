@@ -86,11 +86,11 @@ export function ProductCard({
   return (
     <div
       className={cn(
-        "group relative flex flex-col transition-transform duration-300 ease-out hover:-translate-y-0.5",
+        "group relative flex flex-col",
         variant === "compact" && "max-w-[220px]"
       )}
     >
-      <div className="product-tile shadow-sm transition-shadow duration-300 group-hover:shadow-md">
+      <div className="product-tile shadow-sm">
         <Link href={`/product/${product.slug}`} className="block relative" aria-label={product.name}>
           {product.image ? (
             <Image
@@ -102,9 +102,10 @@ export function ProductCard({
               alt={product.image.alt}
               width={variant === "compact" ? 400 : 800}
               height={variant === "compact" ? 400 : 800}
+              sizes={variant === "compact" ? "220px" : "(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"}
               loading={priority ? "eager" : "lazy"}
               className={cn(
-                "aspect-square w-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.04]",
+                "aspect-square w-full object-cover transition-transform duration-300 ease-out group-hover:scale-[1.03]",
                 isSoldOut && "opacity-50 saturate-50"
               )}
             />

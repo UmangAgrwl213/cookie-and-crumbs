@@ -1,5 +1,6 @@
 import { unstable_cache } from "next/cache";
 import { prisma } from "@/lib/prisma";
+import { getProducts } from "@/lib/services/product";
 import { Hero } from "@/components/molecules/Hero";
 import { FeaturedCollection } from "@/components/molecules/FeaturedCollection";
 import { StoryStrip } from "@/components/molecules/StoryStrip";
@@ -49,7 +50,10 @@ const FALLBACK_REVIEWS = [
 ];
 
 export default async function HomePage() {
-  const dbReviews = await getHomepageReviews();
+  const [dbReviews, featuredData] = await Promise.all([
+    getHomepageReviews(),
+    getProducts({ sort: "featured", limit: 8 }).catch(() => ({ products: [], nextCursor: null })),
+  ]);
 
   const reviews =
     dbReviews.length > 0
@@ -70,7 +74,7 @@ export default async function HomePage() {
         primaryCta={{ label: "Explore the Menu", href: "/category/all" }}
         secondaryCta={{ label: "Custom Cake Orders", href: "/custom" }}
       />
-      <FeaturedCollection />
+      <FeaturedCollection initialProducts={featuredData.products} />
       <StoryStrip />
       <ReviewCarousel reviews={reviews} />
     </>
