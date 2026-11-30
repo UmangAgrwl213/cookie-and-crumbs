@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { revalidatePath, revalidateTag } from "next/cache";
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";
+import { checkAdminAccess } from "@/lib/clerk";
 
 const createCategorySchema = z.object({
   name: z.string().min(1, "Category name is required").max(80),
@@ -23,6 +24,14 @@ function slugify(value: string): string {
 }
 
 export async function GET() {
+  const access = await checkAdminAccess();
+  if (!access.authorized) {
+    return NextResponse.json(
+      { error: { code: access.status === 401 ? "UNAUTHORIZED" : "FORBIDDEN", message: "Admin access required." } },
+      { status: access.status }
+    );
+  }
+
   try {
     const categories = await prisma.category.findMany({
       orderBy: { sortOrder: "asc" },
@@ -41,6 +50,14 @@ export async function GET() {
 }
 
 export async function POST(request: Request) {
+  const access = await checkAdminAccess();
+  if (!access.authorized) {
+    return NextResponse.json(
+      { error: { code: access.status === 401 ? "UNAUTHORIZED" : "FORBIDDEN", message: "Admin access required." } },
+      { status: access.status }
+    );
+  }
+
   let body: unknown;
   try {
     body = await request.json();

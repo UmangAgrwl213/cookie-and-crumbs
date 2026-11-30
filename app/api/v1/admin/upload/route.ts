@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { mkdir, writeFile } from "fs/promises";
 import path from "path";
 import crypto from "crypto";
+import { checkAdminAccess } from "@/lib/clerk";
 
 const ALLOWED_TYPES: Record<string, string> = {
   "image/jpeg": "jpg",
@@ -13,6 +14,14 @@ const ALLOWED_TYPES: Record<string, string> = {
 const MAX_BYTES = 5 * 1024 * 1024; // 5 MB
 
 export async function POST(request: Request) {
+  const access = await checkAdminAccess();
+  if (!access.authorized) {
+    return NextResponse.json(
+      { error: { code: access.status === 401 ? "UNAUTHORIZED" : "FORBIDDEN", message: "Admin access required." } },
+      { status: access.status }
+    );
+  }
+
   try {
     const formData = await request.formData();
     const file = formData.get("file");

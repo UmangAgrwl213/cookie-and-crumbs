@@ -29,13 +29,41 @@ export async function requireAuth(): Promise<string> {
   return userId;
 }
 
+export const ADMIN_EMAILS = new Set(
+  (process.env.ADMIN_EMAILS ?? "umangagrawal213@gmail.com")
+    .split(",")
+    .map((e) => e.trim().toLowerCase())
+    .filter(Boolean)
+);
+
 export async function getUserProfile(userId: string) {
   const client = await clerkClient();
   const user = await client.users.getUser(userId);
   return {
     id: user.id,
     email: user.emailAddresses[0]?.emailAddress ?? "",
+    emails: user.emailAddresses.map((e) => e.emailAddress.toLowerCase()),
     name: [user.firstName, user.lastName].filter(Boolean).join(" ") || null,
     imageUrl: user.imageUrl,
   };
+}
+
+export async function checkAdminAccess(): Promise<
+  | { authorized: true; userId: string; email: string }
+  | { authorized: false; status: 401 | 403; email: string | null }
+> {
+  const userId = await getCurrentUserId();
+  if (!userId) {
+    return { authorized: false, status: 401, email: null };
+  }
+  try {
+    const profile = await getUserProfile(userId);
+    const matched = profile.emails.find((email) => ADMIN_EMAILS.has(email));
+    if (!matched) {
+      return { authorized: false, status: 403, email: profile.email || null };
+    }
+    return { authorized: true, userId, email: matched };
+  } catch {
+    return { authorized: false, status: 401, email: null };
+  }
 }

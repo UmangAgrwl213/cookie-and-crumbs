@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { revalidatePath, revalidateTag } from "next/cache";
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";
+import { checkAdminAccess } from "@/lib/clerk";
 
 const DEFAULT_BLUR_DATA_URL =
   "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI0MCIgaGVpZ2h0PSI0MCI+PHJlY3Qgd2lkdGg9IjQwIiBoZWlnaHQ9IjQwIiBmaWxsPSIjZjJlMWQwIi8+PC9zdmc+";
@@ -46,6 +47,14 @@ function slugify(value: string): string {
 }
 
 export async function GET() {
+  const access = await checkAdminAccess();
+  if (!access.authorized) {
+    return NextResponse.json(
+      { error: { code: access.status === 401 ? "UNAUTHORIZED" : "FORBIDDEN", message: "Admin access required." } },
+      { status: access.status }
+    );
+  }
+
   try {
     const [products, categories] = await Promise.all([
       prisma.product.findMany({
@@ -73,6 +82,14 @@ export async function GET() {
 }
 
 export async function POST(request: Request) {
+  const access = await checkAdminAccess();
+  if (!access.authorized) {
+    return NextResponse.json(
+      { error: { code: access.status === 401 ? "UNAUTHORIZED" : "FORBIDDEN", message: "Admin access required." } },
+      { status: access.status }
+    );
+  }
+
   let body: unknown;
   try {
     body = await request.json();

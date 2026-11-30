@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { revalidatePath, revalidateTag } from "next/cache";
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";
+import { checkAdminAccess } from "@/lib/clerk";
 
 const updateCategorySchema = z.object({
   name: z.string().min(1).max(80).optional(),
@@ -14,6 +15,14 @@ interface RouteContext {
 }
 
 export async function PATCH(request: Request, { params }: RouteContext) {
+  const access = await checkAdminAccess();
+  if (!access.authorized) {
+    return NextResponse.json(
+      { error: { code: access.status === 401 ? "UNAUTHORIZED" : "FORBIDDEN", message: "Admin access required." } },
+      { status: access.status }
+    );
+  }
+
   const { id } = await params;
 
   let body: unknown;
@@ -63,6 +72,14 @@ export async function PATCH(request: Request, { params }: RouteContext) {
 }
 
 export async function DELETE(_request: Request, { params }: RouteContext) {
+  const access = await checkAdminAccess();
+  if (!access.authorized) {
+    return NextResponse.json(
+      { error: { code: access.status === 401 ? "UNAUTHORIZED" : "FORBIDDEN", message: "Admin access required." } },
+      { status: access.status }
+    );
+  }
+
   const { id } = await params;
 
   try {
