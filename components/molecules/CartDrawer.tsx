@@ -169,7 +169,9 @@ export function CartDrawer({ freeShippingThresholdCents = FREE_SHIPPING_THRESHOL
               <span className="font-semibold tabular-nums">{formatPrice(subtotalCents())}</span>
             </div>
             <Button asChild className="w-full" size="lg">
-              <Link href="/checkout">Checkout</Link>
+              <Link href="/checkout" onClick={closeCart}>
+                Checkout
+              </Link>
             </Button>
           </div>
         )}

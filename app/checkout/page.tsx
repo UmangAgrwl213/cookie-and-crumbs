@@ -17,6 +17,7 @@ export default async function CheckoutPage() {
   if (!cart || cart.items.length === 0) redirect("/category/all");
 
   const checkoutCart = {
+    id: cart.id,
     items: cart.items.map((item) => ({
       id: item.id,
       name: item.product.name,

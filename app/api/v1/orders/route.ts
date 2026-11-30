@@ -1,11 +1,13 @@
 import { NextResponse } from "next/server";
-import { getCurrentUserId } from "@/lib/clerk";
 import { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { generateOrderNumber } from "@/lib/utils";
 import { createOrderSchema } from "@/lib/schemas/order";
 import { hasValidStripe, stripe } from "@/lib/stripe";
 import { revalidatePrices, calculateShipping } from "@/lib/services/pricing";
+import { syncCurrentUser } from "@/lib/services/user";
+import { normalizeIndianPhone } from "@/lib/india";
+import { BAKERY_INFO } from "@/lib/bakery-info";
 
 export async function POST(request: Request) {
   const idempotencyKey = request.headers.get("Idempotency-Key");
@@ -25,7 +27,8 @@ export async function POST(request: Request) {
     );
   }
 
-  const userId = await getCurrentUserId();
+  const dbUser = await syncCurrentUser().catch(() => null);
+  const userId = dbUser?.id ?? null;
   if (!userId) {
     return NextResponse.json({ error: { code: "UNAUTHORIZED", message: "Sign in required" } }, { status: 401 });
   }
@@ -85,8 +88,30 @@ export async function POST(request: Request) {
     }));
 
     const subtotalCents = orderItems.reduce((sum, i) => sum + i.unitPriceCents * i.quantity, 0);
-    const shippingCents = calculateShipping(subtotalCents);
+    const shippingCents =
+      parsed.data.deliveryMethod === "pickup" ? 0 : calculateShipping(subtotalCents);
     const totalCents = subtotalCents + shippingCents;
+
+    let shippingAddressId = parsed.data.shippingAddressId;
+    if (shippingAddressId === "pickup") {
+      const pickupAddr = await prisma.address.create({
+        data: {
+          userId,
+          name: dbUser?.name ?? "Bakery Pickup",
+          phone: parsed.data.recipientPhone
+            ? normalizeIndianPhone(parsed.data.recipientPhone)
+            : dbUser?.phone ?? null,
+          addressType: "Pickup",
+          line1: BAKERY_INFO.addressLine1,
+          city: "Madhepura",
+          state: "Bihar",
+          postalCode: "852113",
+          country: "IN",
+          isDefault: false,
+        },
+      });
+      shippingAddressId = pickupAddr.id;
+    }
 
     const order = await prisma.order.create({
       data: {
@@ -97,9 +122,16 @@ export async function POST(request: Request) {
         shippingCents,
         taxCents: 0,
         totalCents,
-        shippingAddressId: parsed.data.shippingAddressId,
-        billingAddressId: parsed.data.billingAddressId,
+        currency: "INR",
+        shippingAddressId,
+        billingAddressId: shippingAddressId,
         deliveryMethod: parsed.data.deliveryMethod === "courier" ? "COURIER" : "PICKUP",
+        deliveryDate: parsed.data.deliveryDate ? new Date(parsed.data.deliveryDate) : null,
+        deliverySlot: parsed.data.deliverySlot ?? null,
+        recipientPhone: parsed.data.recipientPhone
+          ? normalizeIndianPhone(parsed.data.recipientPhone)
+          : dbUser?.phone ?? null,
+        deliveryInstructions: parsed.data.deliveryInstructions?.trim() || null,
         idempotencyKey,
         items: { createMany: { data: orderItems } },
       },
@@ -129,6 +161,7 @@ export async function POST(request: Request) {
     return NextResponse.json(
       {
         orderId: order.id,
+        orderNumber: order.orderNumber,
         status: order.status,
         clientSecret,
         totalCents,

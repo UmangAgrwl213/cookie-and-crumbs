@@ -1,10 +1,12 @@
 "use client";
 
+import Link from "next/link";
 import { useState } from "react";
-import { Check, Clock, MapPin, Phone, Plus, Store, Truck } from "lucide-react";
+import { Check, CheckCircle2, Clock, Loader2, MapPin, Phone, Plus, Store, Truck } from "lucide-react";
 import { Button } from "@/components/atoms/Button";
 import { Input } from "@/components/atoms/Input";
 import { ADDRESS_TYPES, DELIVERY_SLOTS, INDIAN_STATES } from "@/lib/india";
+import { useCartStore } from "@/lib/stores/cart";
 import { cn, formatPrice } from "@/lib/utils";
 
 interface CartItem {
@@ -33,7 +35,7 @@ interface CheckoutStepperProps {
   steps: string[];
   currentStep: number;
   completedSteps: number[];
-  cart: { items: CartItem[] };
+  cart: { id?: string; items: CartItem[] };
   user?: { name: string; email: string; phone: string };
   addresses: Address[];
 }
@@ -69,6 +71,15 @@ export function CheckoutStepper({
   const [showNewAddress, setShowNewAddress] = useState(initialAddresses.length === 0);
   const [savingAddr, setSavingAddr] = useState(false);
   const [addrError, setAddrError] = useState<string | null>(null);
+  const [placingOrder, setPlacingOrder] = useState(false);
+  const [orderError, setOrderError] = useState<string | null>(null);
+  const [placedOrder, setPlacedOrder] = useState<{
+    orderNumber?: string;
+    orderId: string;
+    totalCents: number;
+    estimatedDelivery: string;
+  } | null>(null);
+  const clearCart = useCartStore((s) => s.clearCart);
   const [newAddr, setNewAddr] = useState({
     name: user?.name ?? "",
     phone: user?.phone ?? "",
@@ -113,6 +124,96 @@ export function CheckoutStepper({
       setSavingAddr(false);
     }
   };
+
+  const handlePlaceOrder = async () => {
+    setOrderError(null);
+    if (!cart.id) {
+      setOrderError("Your cart session could not be verified. Please refresh and try again.");
+      return;
+    }
+    if (deliveryMethod === "courier" && !selectedAddressId) {
+      setOrderError("Please select or save a delivery address first.");
+      setStep(1);
+      return;
+    }
+
+    setPlacingOrder(true);
+    const idempotencyKey = `ord-${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
+    const addressId = deliveryMethod === "pickup" ? "pickup" : selectedAddressId;
+
+    try {
+      const res = await fetch("/api/v1/orders", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "Idempotency-Key": idempotencyKey,
+        },
+        body: JSON.stringify({
+          cartId: cart.id,
+          shippingAddressId: addressId,
+          billingAddressId: addressId,
+          paymentMethodId: `pm_${paymentMethod}`,
+          deliveryMethod,
+          deliveryDate,
+          deliverySlot,
+          recipientPhone: contactPhone.trim() || undefined,
+          deliveryInstructions: deliveryNotes.trim() || undefined,
+          idempotencyKey,
+        }),
+      });
+      const json = await res.json();
+      if (!res.ok) {
+        throw new Error(json?.error?.message ?? "Could not place order.");
+      }
+      clearCart();
+      setPlacedOrder(json);
+    } catch (err) {
+      setOrderError(err instanceof Error ? err.message : "Could not place order.");
+    } finally {
+      setPlacingOrder(false);
+    }
+  };
+
+  if (placedOrder) {
+    return (
+      <div className="mx-auto max-w-xl rounded-2xl border border-emerald-200 bg-card p-8 text-center shadow-sm space-y-4">
+        <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-emerald-100 text-emerald-700">
+          <CheckCircle2 className="h-8 w-8" aria-hidden="true" />
+        </div>
+        <h2 className="font-display text-3xl font-medium">Order Confirmed!</h2>
+        <p className="text-sm text-muted-foreground">
+          Thank you, <span className="font-medium text-foreground">{contactName || "Guest"}</span>.
+          Your 100% eggless bakes are scheduled for{" "}
+          <span className="font-medium text-foreground">
+            {new Date(deliveryDate).toLocaleDateString("en-IN", {
+              day: "2-digit",
+              month: "short",
+              year: "numeric",
+            })}
+          </span>{" "}
+          ({deliverySlot}).
+        </p>
+        <div className="rounded-xl border border-border bg-background p-4 text-sm space-y-1">
+          {placedOrder.orderNumber && (
+            <p>
+              Order Number: <strong className="font-mono">{placedOrder.orderNumber}</strong>
+            </p>
+          )}
+          <p>
+            Total: <strong className="tabular-nums">{formatPrice(placedOrder.totalCents)}</strong>
+          </p>
+        </div>
+        <div className="pt-2 flex flex-wrap justify-center gap-3">
+          <Button asChild className="bg-[#B8823D] hover:bg-[#8F631F] text-white">
+            <Link href="/account">View Order in Account</Link>
+          </Button>
+          <Button asChild variant="outline">
+            <Link href="/category/all">Continue Shopping</Link>
+          </Button>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="grid grid-cols-1 gap-8 lg:grid-cols-[1fr_340px]">
@@ -248,7 +349,97 @@ export function CheckoutStepper({
                   <div className="space-y-2.5">
                     {addresses.map((addr) => {
                       const active = addr.id === selectedAddressId;
-                      return (
+                      const handlePlaceOrder = async () => {
+    setOrderError(null);
+    if (!cart.id) {
+      setOrderError("Your cart session could not be verified. Please refresh and try again.");
+      return;
+    }
+    if (deliveryMethod === "courier" && !selectedAddressId) {
+      setOrderError("Please select or save a delivery address first.");
+      setStep(1);
+      return;
+    }
+
+    setPlacingOrder(true);
+    const idempotencyKey = `ord-${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
+    const addressId = deliveryMethod === "pickup" ? "pickup" : selectedAddressId;
+
+    try {
+      const res = await fetch("/api/v1/orders", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "Idempotency-Key": idempotencyKey,
+        },
+        body: JSON.stringify({
+          cartId: cart.id,
+          shippingAddressId: addressId,
+          billingAddressId: addressId,
+          paymentMethodId: `pm_${paymentMethod}`,
+          deliveryMethod,
+          deliveryDate,
+          deliverySlot,
+          recipientPhone: contactPhone.trim() || undefined,
+          deliveryInstructions: deliveryNotes.trim() || undefined,
+          idempotencyKey,
+        }),
+      });
+      const json = await res.json();
+      if (!res.ok) {
+        throw new Error(json?.error?.message ?? "Could not place order.");
+      }
+      clearCart();
+      setPlacedOrder(json);
+    } catch (err) {
+      setOrderError(err instanceof Error ? err.message : "Could not place order.");
+    } finally {
+      setPlacingOrder(false);
+    }
+  };
+
+  if (placedOrder) {
+    return (
+      <div className="mx-auto max-w-xl rounded-2xl border border-emerald-200 bg-card p-8 text-center shadow-sm space-y-4">
+        <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-emerald-100 text-emerald-700">
+          <CheckCircle2 className="h-8 w-8" aria-hidden="true" />
+        </div>
+        <h2 className="font-display text-3xl font-medium">Order Confirmed!</h2>
+        <p className="text-sm text-muted-foreground">
+          Thank you, <span className="font-medium text-foreground">{contactName || "Guest"}</span>.
+          Your 100% eggless bakes are scheduled for{" "}
+          <span className="font-medium text-foreground">
+            {new Date(deliveryDate).toLocaleDateString("en-IN", {
+              day: "2-digit",
+              month: "short",
+              year: "numeric",
+            })}
+          </span>{" "}
+          ({deliverySlot}).
+        </p>
+        <div className="rounded-xl border border-border bg-background p-4 text-sm space-y-1">
+          {placedOrder.orderNumber && (
+            <p>
+              Order Number: <strong className="font-mono">{placedOrder.orderNumber}</strong>
+            </p>
+          )}
+          <p>
+            Total: <strong className="tabular-nums">{formatPrice(placedOrder.totalCents)}</strong>
+          </p>
+        </div>
+        <div className="pt-2 flex flex-wrap justify-center gap-3">
+          <Button asChild className="bg-[#B8823D] hover:bg-[#8F631F] text-white">
+            <Link href="/account">View Order in Account</Link>
+          </Button>
+          <Button asChild variant="outline">
+            <Link href="/category/all">Continue Shopping</Link>
+          </Button>
+        </div>
+      </div>
+    );
+  }
+
+  return (
                         <button
                           key={addr.id}
                           type="button"
@@ -502,9 +693,15 @@ export function CheckoutStepper({
           </div>
         )}
 
+        {orderError && (
+          <p role="alert" className="mt-4 rounded-lg border border-destructive/30 bg-destructive/10 px-4 py-2.5 text-sm text-destructive">
+            {orderError}
+          </p>
+        )}
+
         <div className="mt-6 flex justify-between">
           {step > 0 ? (
-            <Button variant="outline" onClick={() => setStep(step - 1)}>
+            <Button variant="outline" onClick={() => setStep(step - 1)} disabled={placingOrder}>
               Back
             </Button>
           ) : (
@@ -512,14 +709,32 @@ export function CheckoutStepper({
           )}
           {step < steps.length - 1 ? (
             <Button
-              onClick={() => setStep(step + 1)}
+              onClick={() => {
+                setOrderError(null);
+                if (step === 1 && deliveryMethod === "courier" && !selectedAddressId) {
+                  setOrderError("Please select or save a delivery address before continuing.");
+                  return;
+                }
+                setStep(step + 1);
+              }}
               className="bg-[#B8823D] hover:bg-[#8F631F] text-white"
             >
               Continue
             </Button>
           ) : (
-            <Button className="bg-[#B8823D] hover:bg-[#8F631F] text-white">
-              Place Order
+            <Button
+              onClick={handlePlaceOrder}
+              disabled={placingOrder}
+              className="bg-[#B8823D] hover:bg-[#8F631F] text-white"
+            >
+              {placingOrder ? (
+                <>
+                  <Loader2 className="h-4 w-4 mr-2 animate-spin" />
+                  Placing Order...
+                </>
+              ) : (
+                "Place Order"
+              )}
             </Button>
           )}
         </div>
