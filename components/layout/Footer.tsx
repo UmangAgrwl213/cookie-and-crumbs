@@ -40,10 +40,10 @@ export function Footer({ newsletterAction }: FooterProps) {
   };
 
   const socialLinks = [
-    { icon: Instagram, href: "https://instagram.com/cookieandcrumbs", label: "Instagram" },
+    { icon: Instagram, href: BAKERY_INFO.instagramUrl, label: "Instagram" },
     { icon: Facebook, href: "https://facebook.com/cookieandcrumbs", label: "Facebook" },
     { icon: Twitter, href: "https://twitter.com/cookieandcrumbs", label: "Twitter" },
-    { icon: Mail, href: "mailto:hello@cookieandcrumbs.com", label: "Email" },
+    { icon: Mail, href: `mailto:${BAKERY_INFO.email}`, label: "Email" },
   ];
 
   const contactInfo = [

@@ -7,6 +7,7 @@ export const BAKERY_INFO = {
   phone: "+91 98765 43210",
   email: "hello@cookieandcrumbs.com",
   hours: "Mon–Sat 9am–8pm • Sun 10am–6pm",
+  instagramUrl: "https://www.instagram.com/cookie_and_crumbs0/",
   mapsQueryUrl: "https://maps.app.goo.gl/BPArc3oXpFuz3UkQA",
   mapsEmbedUrl: "https://www.google.com/maps?q=25.9151047,86.7886661&z=17&output=embed",
 } as const;
