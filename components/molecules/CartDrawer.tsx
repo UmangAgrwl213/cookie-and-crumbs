@@ -46,6 +46,27 @@ export function CartDrawer({ freeShippingThresholdCents = FREE_SHIPPING_THRESHOL
   const remaining = freeShippingThresholdCents - subtotalCents();
   const count = items.length;
 
+  const handleRemove = (itemId: string) => {
+    removeItem(itemId);
+    if (!itemId.startsWith("item_")) {
+      fetch(`/api/v1/cart/items/${encodeURIComponent(itemId)}`, {
+        method: "DELETE",
+      }).catch(() => undefined);
+    }
+  };
+
+  const handleUpdateQuantity = (itemId: string, nextQty: number) => {
+    const clamped = Math.max(1, Math.min(50, nextQty));
+    updateQuantity(itemId, clamped);
+    if (!itemId.startsWith("item_")) {
+      fetch(`/api/v1/cart/items/${encodeURIComponent(itemId)}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ quantity: clamped }),
+      }).catch(() => undefined);
+    }
+  };
+
   return (
     <div className="fixed inset-0 z-50" role="dialog" aria-modal="true" aria-label="Shopping cart">
       <button
@@ -110,7 +131,7 @@ export function CartDrawer({ freeShippingThresholdCents = FREE_SHIPPING_THRESHOL
                         </p>
                       </div>
                       <button
-                        onClick={() => removeItem(item.itemId)}
+                        onClick={() => handleRemove(item.itemId)}
                         className="text-muted-foreground hover:text-foreground transition-colors p-1"
                         aria-label={`Remove ${item.name} from cart`}
                       >
@@ -119,7 +140,7 @@ export function CartDrawer({ freeShippingThresholdCents = FREE_SHIPPING_THRESHOL
                     </div>
                     <div className="flex items-center gap-3 mt-2">
                       <button
-                        onClick={() => updateQuantity(item.itemId, item.quantity - 1)}
+                        onClick={() => handleUpdateQuantity(item.itemId, item.quantity - 1)}
                         className="p-1 rounded border border-border hover:bg-secondary transition-colors disabled:opacity-40"
                         disabled={item.quantity <= 1}
                         aria-label="Decrease quantity"
@@ -130,7 +151,7 @@ export function CartDrawer({ freeShippingThresholdCents = FREE_SHIPPING_THRESHOL
                         {item.quantity}
                       </span>
                       <button
-                        onClick={() => updateQuantity(item.itemId, item.quantity + 1)}
+                        onClick={() => handleUpdateQuantity(item.itemId, item.quantity + 1)}
                         className="p-1 rounded border border-border hover:bg-secondary transition-colors"
                         aria-label="Increase quantity"
                       >
