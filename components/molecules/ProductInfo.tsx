@@ -190,7 +190,7 @@ export function ProductInfo({ product, rating }: ProductInfoProps) {
 
       <fieldset className="flex flex-col gap-3">
         <legend className="text-sm font-semibold mb-1">Size</legend>
-        <div className="grid grid-cols-3 gap-2.5">
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
           {SIZES.map((option) => {
             const isSelected = size === option.value;
             return (

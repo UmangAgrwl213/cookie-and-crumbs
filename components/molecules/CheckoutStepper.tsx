@@ -193,7 +193,7 @@ export function CheckoutStepper({
           <div className="space-y-6 rounded-2xl border border-border bg-card p-6">
             <div>
               <h2 className="font-display text-2xl font-medium mb-3">Delivery Details</h2>
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <button
                   type="button"
                   onClick={() => setDeliveryMethod("courier")}

@@ -39,7 +39,7 @@ export function Header({ categories, activeCategory }: HeaderProps) {
               <Menu className="w-6 h-6" aria-hidden="true" />
             </button>
 
-            <Link href="/" className="font-display text-2xl font-medium tracking-tight" aria-label="Cookie & Crumbs home">
+            <Link href="/" className="font-display text-xl sm:text-2xl font-medium tracking-tight whitespace-nowrap" aria-label="Cookie & Crumbs home">
               Cookie & Crumbs
             </Link>
 
@@ -89,7 +89,7 @@ export function Header({ categories, activeCategory }: HeaderProps) {
       </div>
 
       {mobileMenuOpen && (
-        <div className="md:hidden border-t border-border bg-background animate-slide-down">
+        <div className="md:hidden border-t border-border bg-[#FAF4EA] animate-slide-down">
           <div className="container-tight py-4">
             <div className="flex items-center justify-between mb-4">
               <span className="font-medium">Menu</span>
@@ -107,6 +107,7 @@ export function Header({ categories, activeCategory }: HeaderProps) {
                   <li key={category.slug}>
                     <Link
                       href={`/category/${category.slug}`}
+                      onClick={() => setMobileMenuOpen(false)}
                       className={cn(
                         "block px-3 py-2 rounded-md text-sm font-medium transition-colors",
                         activeCategory === category.slug
@@ -119,13 +120,36 @@ export function Header({ categories, activeCategory }: HeaderProps) {
                   </li>
                 ))}
               </ul>
+              <div className="mt-4 pt-4 border-t border-border flex flex-col gap-1">
+                <Link
+                  href="/account"
+                  onClick={() => setMobileMenuOpen(false)}
+                  className="block px-3 py-2 rounded-md text-sm font-medium text-foreground/80 hover:bg-muted"
+                >
+                  My Account &amp; Addresses
+                </Link>
+                <Link
+                  href="/sign-in"
+                  onClick={() => setMobileMenuOpen(false)}
+                  className="block px-3 py-2 rounded-md text-sm font-medium text-foreground/80 hover:bg-muted"
+                >
+                  Sign In
+                </Link>
+                <Link
+                  href="/admin"
+                  onClick={() => setMobileMenuOpen(false)}
+                  className="block px-3 py-2 rounded-md text-sm font-medium text-foreground/80 hover:bg-muted"
+                >
+                  Admin
+                </Link>
+              </div>
             </nav>
           </div>
         </div>
       )}
 
       {searchOpen && (
-        <div className="fixed inset-0 z-50 bg-background animate-fade-in md:hidden" role="dialog" aria-modal="true" aria-label="Search">
+        <div className="fixed inset-0 z-50 bg-[#FAF4EA] animate-fade-in md:hidden" role="dialog" aria-modal="true" aria-label="Search">
           <div className="container-tight pt-16 pb-8">
             <div className="flex items-center gap-2 mb-6">
               <button
