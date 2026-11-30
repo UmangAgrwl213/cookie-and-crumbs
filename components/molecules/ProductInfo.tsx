@@ -157,48 +157,72 @@ export function ProductInfo({ product, rating }: ProductInfoProps) {
 
       {inStockVariants.length > 0 && (
         <fieldset className="flex flex-col gap-3">
-          <legend className="text-sm font-semibold mb-1">Flavor</legend>
-          <div className="flex flex-wrap gap-2">
-            {inStockVariants.map((variant) => (
-              <button
-                key={variant.id}
-                type="button"
-                onClick={() => setSelectedVariantId(variant.id)}
-                aria-pressed={variant.id === selectedVariantId}
-                className={cn(
-                  "rounded-full border px-4 py-2 text-sm font-medium transition-colors",
-                  variant.id === selectedVariantId
-                    ? "border-primary bg-primary text-primary-foreground"
-                    : "border-border hover:border-primary/50 hover:bg-secondary"
-                )}
-              >
-                {variant.flavor}
-              </button>
-            ))}
+          <legend className="text-sm font-semibold mb-1">Option &amp; Flavor</legend>
+          <div className="flex flex-wrap gap-2.5">
+            {inStockVariants.map((variant) => {
+              const isSelected = variant.id === selectedVariantId;
+              return (
+                <button
+                  key={variant.id}
+                  type="button"
+                  onClick={() => setSelectedVariantId(variant.id)}
+                  aria-pressed={isSelected}
+                  className={cn(
+                    "inline-flex items-center gap-2 rounded-full border px-4 py-2 text-sm font-medium transition-all duration-200 active:scale-[0.98]",
+                    isSelected
+                      ? "border-[#B8823D] bg-[#B8823D] text-white shadow-sm ring-2 ring-[#B8823D]/25"
+                      : "border-[#2A1B14]/20 bg-[#FAF4EA] text-[#2A1B14] hover:border-[#B8823D] hover:bg-[#F3E8D6]"
+                  )}
+                >
+                  {isSelected && <Check className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />}
+                  <span>
+                    {variant.name}
+                    {variant.flavor && variant.flavor !== variant.name
+                      ? ` · ${variant.flavor}`
+                      : ""}
+                  </span>
+                </button>
+              );
+            })}
           </div>
         </fieldset>
       )}
 
       <fieldset className="flex flex-col gap-3">
         <legend className="text-sm font-semibold mb-1">Size</legend>
-        <div className="grid grid-cols-3 gap-2">
-          {SIZES.map((option) => (
-            <button
-              key={option.value}
-              type="button"
-              onClick={() => setSize(option.value)}
-              aria-pressed={size === option.value}
-              className={cn(
-                "rounded-md border px-3 py-3 text-left transition-colors",
-                size === option.value
-                  ? "border-primary bg-secondary"
-                  : "border-border hover:border-primary/50"
-              )}
-            >
-              <span className="block text-sm font-semibold">{option.label}</span>
-              <span className="block text-xs text-muted-foreground">{option.note}</span>
-            </button>
-          ))}
+        <div className="grid grid-cols-3 gap-2.5">
+          {SIZES.map((option) => {
+            const isSelected = size === option.value;
+            return (
+              <button
+                key={option.value}
+                type="button"
+                onClick={() => setSize(option.value)}
+                aria-pressed={isSelected}
+                className={cn(
+                  "relative rounded-lg border px-3 py-3 text-left transition-all duration-200 active:scale-[0.98]",
+                  isSelected
+                    ? "border-[#2A1B14] bg-[#2A1B14] text-[#FAF4EA] shadow-md ring-2 ring-[#B8823D]/40"
+                    : "border-[#2A1B14]/20 bg-[#FAF4EA] text-[#2A1B14] hover:border-[#B8823D] hover:bg-[#F3E8D6]"
+                )}
+              >
+                <div className="flex items-center justify-between gap-1">
+                  <span className="block text-sm font-semibold">{option.label}</span>
+                  {isSelected && (
+                    <Check className="h-3.5 w-3.5 text-[#B8823D] shrink-0" aria-hidden="true" />
+                  )}
+                </div>
+                <span
+                  className={cn(
+                    "block text-xs mt-0.5",
+                    isSelected ? "text-[#F3E8D6]/80" : "text-muted-foreground"
+                  )}
+                >
+                  {option.note}
+                </span>
+              </button>
+            );
+          })}
         </div>
       </fieldset>
 
@@ -227,7 +251,7 @@ export function ProductInfo({ product, rating }: ProductInfoProps) {
           className="h-4 w-4 rounded border-input accent-primary"
         />
         <label htmlFor="gift-wrap" className="text-sm font-medium">
-          Add signature gift wrap (+$6)
+          Add signature gift wrap (+₹150)
         </label>
       </div>
 
@@ -270,7 +294,7 @@ export function ProductInfo({ product, rating }: ProductInfoProps) {
           className="mt-1 h-4 w-4 rounded border-input accent-primary"
         />
         <label htmlFor="allergen-ack" className="text-sm text-foreground/80">
-          I understand this bake contains wheat, dairy, eggs, and nuts.
+          I understand this 100% eggless bake may contain wheat, dairy, and nuts.
         </label>
       </div>
 
@@ -302,7 +326,12 @@ export function ProductInfo({ product, rating }: ProductInfoProps) {
           size="lg"
           onClick={handleAddToCart}
           disabled={soldOut || !allergenAck || status === "saving"}
-          className="flex-1"
+          className={cn(
+            "flex-1 text-white shadow-sm transition-all duration-200",
+            status === "added"
+              ? "bg-emerald-700 hover:bg-emerald-700"
+              : "bg-[#B8823D] hover:bg-[#8F631F]"
+          )}
         >
           <ShoppingBag className="h-4 w-4" aria-hidden="true" />
           {soldOut
@@ -329,7 +358,7 @@ export function ProductInfo({ product, rating }: ProductInfoProps) {
 
       <div className="mt-2 flex flex-col divide-y divide-border border-y border-border">
         {[
-          { key: "delivery", label: "Delivery & pickup", body: "Courier delivery across the metro area and pickup at our studio. Orders above $50 ship free." },
+          { key: "delivery", label: "Delivery & pickup", body: "Courier delivery across India and pickup at our bakery. Orders above ₹999 ship free." },
           { key: "ingredients", label: "Ingredients", body: "European butter, unbleached all-purpose flour, purecane sugar, and our own preserves. No artificial colors or preservatives." },
           { key: "care", label: "Storage", body: "Best enjoyed within 3 days. Store airtight at room temperature, or freeze for up to 30 days." },
         ].map((section) => (

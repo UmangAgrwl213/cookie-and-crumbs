@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import { ProductCard } from "@/components/molecules/ProductCard";
 
@@ -7,6 +7,7 @@ interface Product {
   slug: string;
   name: string;
   priceCents: number;
+  defaultVariantId?: string;
   image?: { publicId: string; alt: string };
 }
 
@@ -25,8 +26,8 @@ export function ProductGrid({ initialProducts }: ProductGridProps) {
 
   return (
     <div className="grid grid-cols-1 gap-x-6 gap-y-10 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-      {initialProducts.map((product) => (
-        <ProductCard key={product.id} product={product} />
+      {initialProducts.map((product, index) => (
+        <ProductCard key={product.id} product={product} priority={index < 4} />
       ))}
     </div>
   );

@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Facebook, Instagram, Twitter, Mail, MapPin, Phone, Clock } from "lucide-react";
+import { BAKERY_INFO } from "@/lib/bakery-info";
 import { cn } from "@/lib/utils";
 
 interface FooterProps {
@@ -9,11 +10,12 @@ interface FooterProps {
 export function Footer({ newsletterAction }: FooterProps) {
   const navigation = {
     Shop: [
+      { label: "All Menu", href: "/category/all" },
       { label: "All Cakes", href: "/category/cakes" },
       { label: "Pastries", href: "/category/pastries" },
       { label: "Cookies", href: "/category/cookies" },
-      { label: "Seasonal", href: "/category/seasonal" },
-      { label: "Gift Boxes", href: "/category/gifts" },
+      { label: "Preserves", href: "/category/preserves" },
+      { label: "Gift Boxes", href: "/category/gift-boxes" },
     ],
     Company: [
       { label: "Our Story", href: "/about" },
@@ -45,22 +47,22 @@ export function Footer({ newsletterAction }: FooterProps) {
   ];
 
   const contactInfo = [
-    { icon: MapPin, text: "12 Bakers Lane, Your City, ST 00000" },
-    { icon: Phone, text: "+1 (555) 123-4567" },
-    { icon: Clock, text: "Mon–Fri 8am–6pm • Sat 9am–5pm • Sun Closed" },
+    { icon: MapPin, text: BAKERY_INFO.fullAddress },
+    { icon: Phone, text: BAKERY_INFO.phone },
+    { icon: Clock, text: BAKERY_INFO.hours },
   ];
 
   return (
     <footer className="border-t border-border bg-background" role="contentinfo">
       <div className="container-tight py-12 md:py-16">
-        <div className="grid gap-8 md:grid-cols-2 lg:grid-cols-5">
+        <div className="grid gap-8 md:grid-cols-2 lg:grid-cols-6">
           <div className="lg:col-span-2 space-y-6">
             <Link href="/" className="font-display text-3xl font-medium" aria-label="Cookie & Crumbs home">
               Cookie & Crumbs
             </Link>
             <p className="text-muted-foreground max-w-xs">
-              Artisanal baking, crafted with love. Small-batch cakes and pastries made from
-              the finest ingredients since 2018.
+              100% eggless artisanal baking, crafted with love. Small-batch cakes and pastries made
+              from the finest ingredients since 2018.
             </p>
             <div className="flex gap-4">
               {socialLinks.map(({ icon: Icon, href, label }) => (

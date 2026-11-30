@@ -7,13 +7,14 @@ import { X, Minus, Plus, ShoppingBag } from "lucide-react";
 import { Button } from "@/components/atoms/Button";
 import { SkeletonBlock } from "@/components/skeletons/SkeletonBlock";
 import { useCartStore } from "@/lib/stores/cart";
+import { getImageUrl } from "@/lib/cloudinary";
 import { cn, formatPrice } from "@/lib/utils";
 
 interface CartDrawerProps {
   freeShippingThresholdCents?: number;
 }
 
-const FREE_SHIPPING_THRESHOLD = 5000;
+const FREE_SHIPPING_THRESHOLD = 99900;
 
 export function CartDrawer({ freeShippingThresholdCents = FREE_SHIPPING_THRESHOLD }: CartDrawerProps) {
   const {
@@ -48,12 +49,12 @@ export function CartDrawer({ freeShippingThresholdCents = FREE_SHIPPING_THRESHOL
   return (
     <div className="fixed inset-0 z-50" role="dialog" aria-modal="true" aria-label="Shopping cart">
       <button
-        className="absolute inset-0 bg-black/40 animate-fade-in"
+        className="absolute inset-0 bg-black/60 backdrop-blur-sm animate-fade-in"
         onClick={closeCart}
         tabIndex={-1}
         aria-label="Close cart"
       />
-      <div className="absolute right-0 top-0 h-full w-full max-w-md bg-background shadow-xl flex flex-col animate-slide-left">
+      <div className="absolute right-0 top-0 h-full w-full max-w-md bg-[#FAF4EA] border-l border-border shadow-2xl flex flex-col animate-slide-left">
         <div className="flex items-center justify-between px-6 py-4 border-b border-border">
           <h2 className="font-display text-xl font-medium">Your Cart</h2>
           <button
@@ -66,7 +67,7 @@ export function CartDrawer({ freeShippingThresholdCents = FREE_SHIPPING_THRESHOL
         </div>
 
         {isSyncing && (
-          <div className="px-6 py-3 border-b border-border bg-secondary/50 text-sm text-muted-foreground">
+          <div className="px-6 py-3 border-b border-border bg-[#F3E8D6] text-sm text-muted-foreground">
             Syncing your cart…
           </div>
         )}
@@ -86,7 +87,7 @@ export function CartDrawer({ freeShippingThresholdCents = FREE_SHIPPING_THRESHOL
                 <li key={item.itemId} className="flex gap-4 animate-fade-in">
                   {item.image ? (
                     <Image
-                      src={`https://res.cloudinary.com/cookie-and-crumbs/image/upload/f_auto,q_auto,w_200/${item.image.publicId}`}
+                      src={getImageUrl(item.image.publicId, { width: 200, height: 200, crop: "fill" })}
                       alt={item.image.alt}
                       width={80}
                       height={80}

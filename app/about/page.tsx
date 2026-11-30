@@ -7,9 +7,9 @@ export default function AboutPage() {
           Small-batch baking, big on detail
         </h1>
         <p className="mt-6 text-lg text-muted-foreground leading-relaxed">
-          Every cake and pastry at Cookie & Crumbs is made the old-fashioned way — by hand,
-          in small batches, with real butter, real chocolate, and seasonal fruit. No mixes,
-          no shortcuts, no compromise.
+          Every cake and pastry at Cookie & Crumbs is 100% eggless and made the old-fashioned way
+          — by hand, in small batches, with real butter, real chocolate, and seasonal fruit. No
+          mixes, no shortcuts, no compromise.
         </p>
         <p className="mt-4 text-muted-foreground leading-relaxed">
           From our signature layer cakes to the morning croissants, everything that leaves

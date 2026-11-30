@@ -3,9 +3,11 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useState } from "react";
-import { Star } from "lucide-react";
+import { Check, Plus, Star } from "lucide-react";
 import { Button } from "@/components/atoms/Button";
 import { Badge, type BadgeVariantType } from "@/components/atoms/Badge";
+import { getImageUrl } from "@/lib/cloudinary";
+import { useCartStore } from "@/lib/stores/cart";
 import { cn, formatPrice } from "@/lib/utils";
 
 export interface ProductCardImage {
@@ -24,10 +26,12 @@ interface ProductCardProps {
     image?: ProductCardImage;
     badge?: "new" | "limited" | "sold-out" | "bestseller";
     rating?: { average: number; count: number };
+    defaultVariantId?: string;
   };
   variant?: "grid" | "carousel" | "compact";
   priority?: boolean;
   onQuickAdd?: (productId: string) => void;
+  enableQuickAdd?: boolean;
 }
 
 const badgeLabel: Record<string, string> = {
@@ -37,39 +41,77 @@ const badgeLabel: Record<string, string> = {
   bestseller: "Bestseller",
 };
 
-export function ProductCard({ product, variant = "grid", priority = false, onQuickAdd }: ProductCardProps) {
+export function ProductCard({
+  product,
+  variant = "grid",
+  priority = false,
+  onQuickAdd,
+  enableQuickAdd = true,
+}: ProductCardProps) {
   const [added, setAdded] = useState(false);
+  const addItem = useCartStore((s) => s.addItem);
 
   const isSoldOut = product.badge === "sold-out";
-  const baseUrl = "https://res.cloudinary.com/cookie-and-crumbs/image/upload/f_auto,q_auto";
+  const showQuickAdd = !isSoldOut && (Boolean(onQuickAdd) || enableQuickAdd);
 
-  const handleQuickAdd = () => {
-    if (isSoldOut || !onQuickAdd) return;
-    onQuickAdd(product.id);
+  const handleQuickAdd = async () => {
+    if (isSoldOut) return;
+    if (onQuickAdd) {
+      onQuickAdd(product.id);
+    } else {
+      addItem({
+        productId: product.id,
+        variantId: product.defaultVariantId,
+        name: product.name,
+        quantity: 1,
+        unitPriceCents: product.priceCents,
+        image: product.image
+          ? { publicId: product.image.publicId, alt: product.image.alt }
+          : undefined,
+      });
+      fetch("/api/v1/cart", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          productId: product.id,
+          variantId: product.defaultVariantId,
+          quantity: 1,
+        }),
+      }).catch(() => undefined);
+    }
     setAdded(true);
-    setTimeout(() => setAdded(false), 1200);
+    setTimeout(() => setAdded(false), 1400);
   };
 
   return (
-    <div className={cn("group relative flex flex-col", variant === "compact" && "max-w-[220px]")}>
-      <div className="product-tile">
+    <div
+      className={cn(
+        "group relative flex flex-col transition-transform duration-300 ease-out hover:-translate-y-0.5",
+        variant === "compact" && "max-w-[220px]"
+      )}
+    >
+      <div className="product-tile shadow-sm transition-shadow duration-300 group-hover:shadow-md">
         <Link href={`/product/${product.slug}`} className="block relative" aria-label={product.name}>
           {product.image ? (
-            <>
-              <Image
-                src={`${baseUrl}/w_${variant === "compact" ? 400 : 800},c_fill,g_auto/${product.image.publicId}`}
-                alt={product.image.alt}
-                width={variant === "compact" ? 400 : 800}
-                height={variant === "compact" ? 400 : 800}
-                loading={priority ? "eager" : "lazy"}
-                className={cn(
-                  "aspect-square w-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.03]",
-                  isSoldOut && "opacity-50 saturate-50"
-                )}
-              />
-            </>
+            <Image
+              src={getImageUrl(product.image.publicId, {
+                width: variant === "compact" ? 400 : 800,
+                height: variant === "compact" ? 400 : 800,
+                crop: "fill",
+              })}
+              alt={product.image.alt}
+              width={variant === "compact" ? 400 : 800}
+              height={variant === "compact" ? 400 : 800}
+              loading={priority ? "eager" : "lazy"}
+              className={cn(
+                "aspect-square w-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.04]",
+                isSoldOut && "opacity-50 saturate-50"
+              )}
+            />
           ) : (
-            <div className="aspect-square w-full bg-muted" />
+            <div className="aspect-square w-full bg-muted flex items-center justify-center text-xs text-muted-foreground">
+              No image
+            </div>
           )}
         </Link>
 
@@ -84,17 +126,29 @@ export function ProductCard({ product, variant = "grid", priority = false, onQui
           </Badge>
         )}
 
-        {onQuickAdd && !isSoldOut && (
+        {showQuickAdd && (
           <Button
             size="sm"
             onClick={handleQuickAdd}
             className={cn(
-              "absolute bottom-3 left-1/2 -translate-x-1/2 w-[calc(100%-1.5rem)] transition-opacity duration-200",
-              added ? "opacity-100" : "opacity-0 group-hover:opacity-100 focus-visible:opacity-100"
+              "absolute bottom-3 left-1/2 -translate-x-1/2 w-[calc(100%-1.5rem)] shadow-md transition-all duration-200 active:scale-[0.98]",
+              added
+                ? "opacity-100 bg-emerald-700 hover:bg-emerald-700 text-white"
+                : "opacity-95 sm:opacity-0 sm:translate-y-1 sm:group-hover:opacity-100 sm:group-hover:translate-y-0 focus-visible:opacity-100"
             )}
             aria-label={`Quick add ${product.name} to cart`}
           >
-            {added ? "Added" : "Quick Add"}
+            {added ? (
+              <span className="inline-flex items-center gap-1.5">
+                <Check className="w-4 h-4" aria-hidden="true" />
+                Added
+              </span>
+            ) : (
+              <span className="inline-flex items-center gap-1.5">
+                <Plus className="w-4 h-4" aria-hidden="true" />
+                Quick Add
+              </span>
+            )}
           </Button>
         )}
       </div>

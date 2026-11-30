@@ -119,7 +119,7 @@
   }
   .btn-luxury {
     @apply inline-flex items-center justify-center gap-2 rounded-md px-6 py-3 text-sm font-semibold transition-all duration-200;
-    @apply bg-primary text-primary-foreground hover:bg-primary/90;
+    @apply bg-primary text-primary-foreground hover:bg-accent-hover;
     @apply focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2;
     --ring: var(--color-focus-ring);
   }

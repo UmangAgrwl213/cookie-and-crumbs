@@ -24,8 +24,8 @@ export function Header({ categories, activeCategory }: HeaderProps) {
   const openCart = useCartStore((s) => s.openCart);
 
   return (
-    <header className="sticky top-0 z-40 w-full border-b border-border bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/80">
-      <AnnouncementBar message="Seasonal lead time: 3–5 days for custom cakes. Order early!" />
+    <header className="sticky top-0 z-40 w-full border-b border-border bg-[#FAF4EA] shadow-xs">
+      <AnnouncementBar message="100% Eggless Artisanal Bakery • Seasonal lead time: 3–5 days for custom cakes." />
 
       <div className="container-tight">
         <div className="flex h-16 items-center justify-between gap-4">
@@ -69,6 +69,13 @@ export function Header({ categories, activeCategory }: HeaderProps) {
                 </span>
               )}
             </button>
+
+            <Link
+              href="/admin"
+              className="hidden md:inline-flex items-center rounded-md px-2.5 py-1.5 text-xs font-medium text-foreground/75 hover:bg-muted hover:text-foreground transition-colors"
+            >
+              Admin
+            </Link>
 
             <Link
               href="/account"

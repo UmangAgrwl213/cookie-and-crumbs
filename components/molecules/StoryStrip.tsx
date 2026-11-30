@@ -1,8 +1,9 @@
 import Image from "next/image";
 import { Button } from "@/components/atoms/Button";
+import { getImageUrl } from "@/lib/cloudinary";
 
 export function StoryStrip() {
-  const imageUrl = "https://res.cloudinary.com/cookie-and-crumbs/image/upload/f_auto,q_auto,w_1200,c_fill,g_auto/brand/bakery-story";
+  const imageUrl = getImageUrl("brand/bakery-story", { width: 1200, crop: "fill" });
 
   return (
     <section className="bg-espresso-900 text-shortbread-050 py-16 md:py-24" aria-labelledby="story-heading">
@@ -24,9 +25,9 @@ export function StoryStrip() {
             Small-batch baking, big on detail
           </h2>
           <p className="mt-5 text-shortbread-100/80 leading-relaxed max-w-prose">
-            Every cake and pastry at Cookie & Crumbs is made the old-fashioned way — by hand,
-            in small batches, with real butter, real chocolate, and seasonal fruit. No mixes,
-            no shortcuts, no compromise.
+            Every cake and pastry at Cookie & Crumbs is 100% eggless and made the old-fashioned way
+            — by hand, in small batches, with real butter, real chocolate, and seasonal fruit. No
+            mixes, no shortcuts, no compromise.
           </p>
           <p className="mt-4 text-shortbread-100/80 leading-relaxed max-w-prose">
             From our signature layer cakes to the morning croissants, everything that leaves

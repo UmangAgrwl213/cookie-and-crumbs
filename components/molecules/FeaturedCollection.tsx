@@ -20,38 +20,47 @@ interface FeaturedProduct {
 const FALLBACK_PRODUCTS: FeaturedProduct[] = [
   {
     id: "demo-1",
-    slug: "salted-caramel-financier-box",
-    name: "Salted Caramel Financier, Box of 6",
-    priceCents: 3400,
+    slug: "classic-chocolate-chip",
+    name: "Classic Chocolate Chip",
+    priceCents: 18000,
     badge: "bestseller",
-    rating: { average: 4.8, count: 214 },
+    image: { publicId: "/images/products/classic-chocolate-chip.jpg", alt: "Classic Chocolate Chip" },
+    rating: { average: 4.9, count: 214 },
   },
   {
     id: "demo-2",
-    slug: "dark-chocolate-raspberry-cake",
-    name: "Dark Chocolate & Raspberry Layer Cake",
-    priceCents: 6500,
+    slug: "burnt-sugar-cheesecake",
+    name: "Burnt Sugar Cheesecake",
+    priceCents: 165000,
+    image: { publicId: "/images/products/burnt-sugar-cheesecake.jpg", alt: "Burnt Sugar Cheesecake" },
   },
   {
     id: "demo-3",
-    slug: "pistachio-croissant",
-    name: "Pistachio Croissant",
-    priceCents: 580,
+    slug: "morning-bun",
+    name: "Morning Bun",
+    priceCents: 19000,
     badge: "new",
+    image: { publicId: "/images/products/morning-bun.jpg", alt: "Morning Bun" },
     rating: { average: 4.9, count: 87 },
   },
   {
     id: "demo-4",
-    slug: "birthday-party-cake",
-    name: "Celebration Cake",
-    priceCents: 7800,
-    rating: { average: 4.7, count: 156 },
+    slug: "espresso-tiramisu",
+    name: "Espresso Tiramisu",
+    priceCents: 185000,
+    image: { publicId: "/images/products/espresso-tiramisu.jpg", alt: "Espresso Tiramisu" },
+    rating: { average: 4.8, count: 156 },
   },
 ];
 
 export function FeaturedCollection() {
   const { data, isLoading, isError } = useProducts({ sort: "featured", limit: 8 });
-  const products = data?.products ?? (isError ? FALLBACK_PRODUCTS : []);
+  const products =
+    data?.products && data.products.length > 0
+      ? data.products
+      : isError || !isLoading
+        ? FALLBACK_PRODUCTS
+        : [];
 
   return (
     <section className="container-tight py-16 md:py-24" aria-labelledby="featured-heading">
@@ -76,7 +85,9 @@ export function FeaturedCollection() {
                 <SkeletonBlock width="30%" height={14} className="!h-3.5" />
               </div>
             ))
-          : products.map((product) => <ProductCard key={product.id} product={product} />)}
+          : products.map((product, index) => (
+              <ProductCard key={product.id} product={product} priority={index < 4} />
+            ))}
       </div>
     </section>
   );

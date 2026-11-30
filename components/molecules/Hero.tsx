@@ -1,8 +1,10 @@
 "use client";
 
 import Image from "next/image";
+import Link from "next/link";
 import { motion, useReducedMotion } from "framer-motion";
 import { Button } from "@/components/atoms/Button";
+import { getImageUrl } from "@/lib/cloudinary";
 
 interface HeroProps {
   media: { publicId: string; alt: string };
@@ -15,12 +17,10 @@ interface HeroProps {
 export function Hero({ media, heading, subheading, primaryCta, secondaryCta }: HeroProps) {
   const reduceMotion = useReducedMotion();
 
-  const baseUrl = `https://res.cloudinary.com/cookie-and-crumbs/image/upload/f_auto,q_auto`;
-
   return (
     <section className="relative h-[85vh] min-h-[560px] w-full overflow-hidden" aria-label="Welcome to Cookie & Crumbs">
       <Image
-        src={`${baseUrl}/w_1920,c_fill,g_auto/${media.publicId}`}
+        src={getImageUrl(media.publicId, { width: 1920, crop: "fill" })}
         alt={media.alt}
         fill
         priority
