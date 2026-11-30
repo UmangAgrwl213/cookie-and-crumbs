@@ -18,9 +18,11 @@ interface CartState {
   isOpen: boolean;
   isSyncing: boolean;
   revision: number;
+  pendingRemovals: Record<string, string | null>;
 
   addItem: (item: Omit<CartItem, "itemId">) => void;
   removeItem: (itemId: string) => void;
+  confirmRemoval: (itemId: string) => void;
   updateQuantity: (itemId: string, quantity: number) => void;
   updateConfig: (itemId: string, config: Record<string, unknown>) => void;
   clearCart: () => void;
@@ -51,6 +53,7 @@ export const useCartStore = create<CartState>()(
       isOpen: false,
       isSyncing: false,
       revision: 0,
+      pendingRemovals: {},
 
       addItem: (item) =>
         set((state) => {
@@ -72,7 +75,20 @@ export const useCartStore = create<CartState>()(
         }),
 
       removeItem: (itemId) =>
-        set((state) => ({ items: state.items.filter((i) => i.itemId !== itemId), revision: state.revision + 1 })),
+        set((state) => ({
+          items: state.items.filter((i) => i.itemId !== itemId),
+          revision: state.revision + 1,
+          pendingRemovals: itemId.startsWith("item_")
+            ? state.pendingRemovals
+            : { ...state.pendingRemovals, [itemId]: state.cartId },
+        })),
+
+      confirmRemoval: (itemId) =>
+        set((state) => {
+          const pendingRemovals = { ...state.pendingRemovals };
+          delete pendingRemovals[itemId];
+          return { pendingRemovals, revision: state.revision + 1 };
+        }),
 
       updateQuantity: (itemId, quantity) =>
         set((state) => ({
@@ -90,7 +106,11 @@ export const useCartStore = create<CartState>()(
 
       clearCart: () => set((state) => ({ items: [], cartId: null, revision: state.revision + 1 })),
 
-      setCart: (cartId, items) => set({ cartId, items }),
+      setCart: (cartId, items) =>
+        set((state) => ({
+          cartId,
+          items: items.filter((item) => !Object.hasOwn(state.pendingRemovals, item.itemId)),
+        })),
 
       mergeCart: (serverItems) =>
         set((state) => {
@@ -118,7 +138,11 @@ export const useCartStore = create<CartState>()(
     {
       name: "cookie-crumbs-cart",
       storage: createJSONStorage(() => localStorage),
-      partialize: (state) => ({ items: state.items }),
+      partialize: (state) => ({
+        items: state.items,
+        cartId: state.cartId,
+        pendingRemovals: state.pendingRemovals,
+      }),
     }
   )
 );

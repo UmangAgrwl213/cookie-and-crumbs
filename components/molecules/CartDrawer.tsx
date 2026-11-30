@@ -8,6 +8,7 @@ import { Button } from "@/components/atoms/Button";
 import { SkeletonBlock } from "@/components/skeletons/SkeletonBlock";
 import { useCartStore } from "@/lib/stores/cart";
 import { useToast } from "@/lib/hooks/use-toast";
+import { saveCartRemoval } from "@/lib/cart-removal";
 import { getImageUrl } from "@/lib/cloudinary";
 import { cn, formatPrice } from "@/lib/utils";
 
@@ -50,16 +51,13 @@ export function CartDrawer({ freeShippingThresholdCents = FREE_SHIPPING_THRESHOL
 
   const handleRemove = async (itemId: string) => {
     if (useCartStore.getState().isSyncing) return;
-    const previousItems = useCartStore.getState().items;
     removeItem(itemId);
     if (!itemId.startsWith("item_")) {
       useCartStore.getState().setSyncing(true);
       try {
-        const response = await fetch(`/api/v1/cart/items/${encodeURIComponent(itemId)}`, { method: "DELETE" });
-        if (!response.ok) throw new Error("Failed to remove item");
+        await saveCartRemoval(itemId);
       } catch {
-        useCartStore.setState({ items: previousItems });
-        toast({ title: "Could not remove item", description: "Please try again.", variant: "destructive" });
+        toast({ title: "Removal pending", description: "We’ll retry when your cart reconnects." });
       } finally {
         useCartStore.getState().setSyncing(false);
       }

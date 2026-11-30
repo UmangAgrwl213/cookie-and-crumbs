@@ -4,6 +4,7 @@ import { useMemo, useState } from "react";
 import { Check, Minus, Plus, ShoppingBag, Truck } from "lucide-react";
 import { Button } from "@/components/atoms/Button";
 import { useCartStore } from "@/lib/stores/cart";
+import { saveCartAddition } from "@/lib/cart-removal";
 import { cn, formatPrice } from "@/lib/utils";
 
 export interface ProductInfoVariant {
@@ -66,9 +67,9 @@ export function ProductInfo({ product, rating }: ProductInfoProps) {
   const [detailsOpen, setDetailsOpen] = useState<string | null>(null);
 
   const addItem = useCartStore((s) => s.addItem);
-  const setCart = useCartStore((s) => s.setCart);
   const openCart = useCartStore((s) => s.openCart);
   const setSyncing = useCartStore((s) => s.setSyncing);
+  const isSyncing = useCartStore((s) => s.isSyncing);
 
   const selectedVariant = inStockVariants.find((v) => v.id === selectedVariantId);
   const flavor = selectedVariant?.flavor ?? product.name;
@@ -93,6 +94,7 @@ export function ProductInfo({ product, rating }: ProductInfoProps) {
     };
 
     setError(null);
+    const { cartId, items: previousItems } = useCartStore.getState();
     setSyncing(true);
 
     addItem({
@@ -107,28 +109,19 @@ export function ProductInfo({ product, rating }: ProductInfoProps) {
 
     setStatus("added");
     openCart();
-    window.setTimeout(() => setStatus("idle"), 1800);
-
     try {
-      const response = await fetch("/api/v1/cart", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          productId: product.id,
-          variantId: selectedVariantId,
-          quantity,
-          config,
-        }),
+      await saveCartAddition(cartId, {
+        productId: product.id,
+        variantId: selectedVariantId,
+        quantity,
+        config,
       });
-
-      if (!response.ok) throw new Error("We could not sync that to your cart.");
-
-      const data = (await response.json()) as {
-        cartId: string | null;
-        items: Parameters<typeof setCart>[1];
-      };
-      if (data.cartId) setCart(data.cartId, data.items);
+      window.setTimeout(() => setStatus("idle"), 1800);
     } catch (cause) {
+      if (useCartStore.getState().cartId === cartId) {
+        useCartStore.setState({ items: previousItems });
+      }
+      setStatus("error");
       setError(cause instanceof Error ? cause.message : "Something went wrong.");
     } finally {
       setSyncing(false);
@@ -323,7 +316,7 @@ export function ProductInfo({ product, rating }: ProductInfoProps) {
         <Button
           size="lg"
           onClick={handleAddToCart}
-          disabled={soldOut || !allergenAck || status === "saving"}
+          disabled={soldOut || !allergenAck || isSyncing}
           className={cn(
             "flex-1 text-white shadow-sm transition-all duration-200",
             status === "added"

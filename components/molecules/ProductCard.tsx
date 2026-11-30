@@ -8,6 +8,8 @@ import { Button } from "@/components/atoms/Button";
 import { Badge, type BadgeVariantType } from "@/components/atoms/Badge";
 import { getImageUrl } from "@/lib/cloudinary";
 import { useCartStore } from "@/lib/stores/cart";
+import { saveCartAddition } from "@/lib/cart-removal";
+import { useToast } from "@/lib/hooks/use-toast";
 import { cn, formatPrice } from "@/lib/utils";
 
 export interface ProductCardImage {
@@ -49,8 +51,9 @@ export function ProductCard({
   enableQuickAdd = true,
 }: ProductCardProps) {
   const [added, setAdded] = useState(false);
+  const { toast } = useToast();
   const addItem = useCartStore((s) => s.addItem);
-  const setCart = useCartStore((s) => s.setCart);
+  const isSyncing = useCartStore((s) => s.isSyncing);
 
   const isSoldOut = product.badge === "sold-out";
   const showQuickAdd = !isSoldOut && (Boolean(onQuickAdd) || enableQuickAdd);
@@ -60,7 +63,8 @@ export function ProductCard({
     if (onQuickAdd) {
       onQuickAdd(product.id);
     } else {
-      useCartStore.getState().setSyncing(true);
+      const { cartId, items: previousItems, setSyncing } = useCartStore.getState();
+      setSyncing(true);
       addItem({
         productId: product.id,
         variantId: product.defaultVariantId,
@@ -71,23 +75,21 @@ export function ProductCard({
           ? { publicId: product.image.publicId, alt: product.image.alt }
           : undefined,
       });
-      fetch("/api/v1/cart", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
+      try {
+        await saveCartAddition(cartId, {
           productId: product.id,
           variantId: product.defaultVariantId,
           quantity: 1,
-        }),
-      })
-        .then((res) => (res.ok ? res.json() : null))
-        .then((data) => {
-          if (data?.cartId && Array.isArray(data.items)) {
-            setCart(data.cartId, data.items);
-          }
-        })
-        .catch(() => undefined)
-        .finally(() => useCartStore.getState().setSyncing(false));
+        });
+      } catch {
+        if (useCartStore.getState().cartId === cartId) {
+          useCartStore.setState({ items: previousItems });
+        }
+        toast({ title: "Could not add item", description: "Please try again.", variant: "destructive" });
+        return;
+      } finally {
+        setSyncing(false);
+      }
     }
     setAdded(true);
     setTimeout(() => setAdded(false), 1400);
@@ -141,6 +143,7 @@ export function ProductCard({
           <Button
             size="sm"
             onClick={handleQuickAdd}
+            disabled={isSyncing}
             className={cn(
               "absolute bottom-3 left-1/2 -translate-x-1/2 w-[calc(100%-1.5rem)] shadow-md transition-all duration-200 active:scale-[0.98]",
               added

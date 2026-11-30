@@ -2,53 +2,66 @@
 
 import { useEffect, useRef } from "react";
 import { useAuth } from "@clerk/nextjs";
-import { useCartStore } from "@/lib/stores/cart";
+import { retryCartRemovals } from "@/lib/cart-removal";
+import { type CartItem, useCartStore } from "@/lib/stores/cart";
 
-/**
- * CartSync – runs once on initial mount (and when auth state changes) to hydrate
- * the zustand cart store from the server DB, replacing any stale localStorage
- * items. If the cart is currently syncing (user is adding an item), the fetch
- * is skipped to avoid overwriting the in-flight optimistic update.
- */
-export function CartSync() {
-  const { isLoaded, isSignedIn } = useAuth();
-  const setCart = useCartStore((s) => s.setCart);
-  const clearCart = useCartStore((s) => s.clearCart);
-  const prevSignedIn = useRef<boolean | null>(null);
-  // Generation counter — incremented on each sync attempt; stale callbacks are ignored
-  const generationRef = useRef(0);
+export function AuthenticatedCartSync() {
+  const { isLoaded, userId } = useAuth();
+  return <CartSync isLoaded={isLoaded} ownerId={userId ?? null} />;
+}
+
+export function CartSync({ isLoaded = true, ownerId = null }: {
+  isLoaded?: boolean;
+  ownerId?: string | null;
+}) {
+  const previousOwner = useRef<string | null | undefined>(undefined);
 
   useEffect(() => {
     if (!isLoaded) return;
 
-    // If user just signed out, clear local cart
-    if (prevSignedIn.current === true && !isSignedIn) {
-      clearCart();
-      prevSignedIn.current = false;
-      return;
+    if (previousOwner.current !== undefined && previousOwner.current !== ownerId) {
+      useCartStore.getState().clearCart();
     }
-    prevSignedIn.current = isSignedIn ?? false;
-
-    // Only sync when signed in (guests keep localStorage items)
-    if (!isSignedIn) return;
-
-    const generation = ++generationRef.current;
-    const revision = useCartStore.getState().revision;
+    previousOwner.current = ownerId;
 
     const controller = new AbortController();
-    fetch("/api/v1/cart", { signal: controller.signal })
-      .then((r) => r.json())
-      .then((data: { cartId: string | null; items: Parameters<typeof setCart>[1] }) => {
-        // Ignore stale responses (a newer sync was triggered)
-        if (generation !== generationRef.current || revision !== useCartStore.getState().revision || useCartStore.getState().isSyncing) return;
-        if (data.cartId) {
-          setCart(data.cartId, data.items);
-        }
-      })
-      .catch(() => undefined); // silently ignore network errors / aborts
+    let ownsSync = false;
+    const sync = async () => {
+      const { revision, isSyncing } = useCartStore.getState();
+      if (isSyncing) return;
 
-    return () => controller.abort();
-  }, [isLoaded, isSignedIn, setCart, clearCart]);
+      ownsSync = true;
+      useCartStore.getState().setSyncing(true);
+      try {
+        const response = await fetch("/api/v1/cart", { signal: controller.signal });
+        if (!response.ok) return;
+        const data: { cartId: string; items: CartItem[] } = await response.json();
+        const state = useCartStore.getState();
+        if (controller.signal.aborted || state.revision !== revision) return;
+
+        state.setCart(data.cartId, data.items);
+        await retryCartRemovals(data.cartId, data.items.map((item) => item.itemId));
+      } catch {
+        // Keep pending removals for the next sync when the connection returns.
+      } finally {
+        if (ownsSync) {
+          ownsSync = false;
+          useCartStore.getState().setSyncing(false);
+        }
+      }
+    };
+
+    void sync();
+    window.addEventListener("online", sync);
+    return () => {
+      controller.abort();
+      if (ownsSync) {
+        ownsSync = false;
+        useCartStore.getState().setSyncing(false);
+      }
+      window.removeEventListener("online", sync);
+    };
+  }, [isLoaded, ownerId]);
 
   return null;
 }
