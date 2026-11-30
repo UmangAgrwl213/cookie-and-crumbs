@@ -68,7 +68,7 @@ export function serializeCart(cart: CartWithItems | null) {
     cartId: cart.id,
     items,
     subtotalCents: items.reduce((sum, i) => sum + i.unitPriceCents * i.quantity, 0),
-    currency: "USD",
+    currency: "INR",
   };
 }
 

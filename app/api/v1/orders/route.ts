@@ -110,7 +110,7 @@ export async function POST(request: Request) {
       const intent = await stripe.paymentIntents.create(
         {
           amount: totalCents,
-          currency: "usd",
+          currency: "inr",
           payment_method: parsed.data.paymentMethodId,
           metadata: { orderId: order.id },
           automatic_payment_methods: { enabled: true },
@@ -132,7 +132,7 @@ export async function POST(request: Request) {
         status: order.status,
         clientSecret,
         totalCents,
-        currency: "USD",
+        currency: "INR",
         estimatedDelivery: new Date(Date.now() + 3 * 86400000).toISOString().slice(0, 10),
       },
       { status: 201 }

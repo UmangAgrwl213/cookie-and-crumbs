@@ -5,22 +5,24 @@ export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs));
 }
 
-export function formatPrice(cents: number, currency = "USD"): string {
-  return new Intl.NumberFormat("en-US", {
+export function formatPrice(paise: number, currency = "INR"): string {
+  const resolved = currency === "USD" ? "INR" : currency;
+  return new Intl.NumberFormat("en-IN", {
     style: "currency",
-    currency,
+    currency: resolved,
     minimumFractionDigits: 0,
     maximumFractionDigits: 0,
-  }).format(cents / 100);
+  }).format(paise / 100);
 }
 
-export function formatPriceWithDecimals(cents: number, currency = "USD"): string {
-  return new Intl.NumberFormat("en-US", {
+export function formatPriceWithDecimals(paise: number, currency = "INR"): string {
+  const resolved = currency === "USD" ? "INR" : currency;
+  return new Intl.NumberFormat("en-IN", {
     style: "currency",
-    currency,
+    currency: resolved,
     minimumFractionDigits: 2,
     maximumFractionDigits: 2,
-  }).format(cents / 100);
+  }).format(paise / 100);
 }
 
 export function slugify(text: string): string {

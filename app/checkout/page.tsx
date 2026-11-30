@@ -1,23 +1,20 @@
 import { redirect } from "next/navigation";
 import { prisma } from "@/lib/prisma";
-import { getCurrentUserId } from "@/lib/clerk";
+import { syncCurrentUser } from "@/lib/services/user";
 import { CheckoutStepper } from "@/components/molecules/CheckoutStepper";
 
 export const dynamic = "force-dynamic";
 
 export default async function CheckoutPage() {
-  const userId = await getCurrentUserId();
-  if (!userId) redirect("/sign-in");
+  const user = await syncCurrentUser().catch(() => null);
+  if (!user) redirect("/sign-in");
 
-  const [cart, addresses] = await Promise.all([
-    prisma.cart.findUnique({
-      where: { userId },
-      include: { items: { include: { product: true, variant: true } } },
-    }),
-    prisma.address.findMany({ where: { userId } }),
-  ]);
+  const cart = await prisma.cart.findUnique({
+    where: { userId: user.id },
+    include: { items: { include: { product: true, variant: true } } },
+  });
 
-  if (!cart || cart.items.length === 0) redirect("/cart");
+  if (!cart || cart.items.length === 0) redirect("/category/all");
 
   const checkoutCart = {
     items: cart.items.map((item) => ({
@@ -32,11 +29,16 @@ export default async function CheckoutPage() {
     <div className="container-tight py-8">
       <h1 className="font-display text-3xl font-medium mb-8">Checkout</h1>
       <CheckoutStepper
-        steps={["information", "delivery", "payment", "review"]}
+        steps={["Contact", "Delivery", "Payment", "Review"]}
         currentStep={0}
         completedSteps={[]}
         cart={checkoutCart}
-        addresses={addresses}
+        user={{
+          name: user.name ?? "",
+          email: user.email,
+          phone: user.phone ?? "",
+        }}
+        addresses={user.addresses}
       />
     </div>
   );

@@ -52,8 +52,8 @@ export async function revalidatePrices(items: PricedLine[]) {
   });
 }
 
-export const FREE_SHIPPING_THRESHOLD_CENTS = 5000;
+export const FREE_SHIPPING_THRESHOLD_CENTS = 99900;
 
 export function calculateShipping(subtotalCents: number): number {
-  return subtotalCents >= FREE_SHIPPING_THRESHOLD_CENTS ? 0 : 600;
+  return subtotalCents >= FREE_SHIPPING_THRESHOLD_CENTS ? 0 : 9900;
 }
