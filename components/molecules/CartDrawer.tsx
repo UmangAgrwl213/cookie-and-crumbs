@@ -7,6 +7,7 @@ import { X, Minus, Plus, ShoppingBag } from "lucide-react";
 import { Button } from "@/components/atoms/Button";
 import { SkeletonBlock } from "@/components/skeletons/SkeletonBlock";
 import { useCartStore } from "@/lib/stores/cart";
+import { useToast } from "@/lib/hooks/use-toast";
 import { getImageUrl } from "@/lib/cloudinary";
 import { cn, formatPrice } from "@/lib/utils";
 
@@ -17,6 +18,7 @@ interface CartDrawerProps {
 const FREE_SHIPPING_THRESHOLD = 99900;
 
 export function CartDrawer({ freeShippingThresholdCents = FREE_SHIPPING_THRESHOLD }: CartDrawerProps) {
+  const { toast } = useToast();
   const {
     items,
     isOpen,
@@ -46,16 +48,26 @@ export function CartDrawer({ freeShippingThresholdCents = FREE_SHIPPING_THRESHOL
   const remaining = freeShippingThresholdCents - subtotalCents();
   const count = items.length;
 
-  const handleRemove = (itemId: string) => {
+  const handleRemove = async (itemId: string) => {
+    if (useCartStore.getState().isSyncing) return;
+    const previousItems = useCartStore.getState().items;
     removeItem(itemId);
     if (!itemId.startsWith("item_")) {
-      fetch(`/api/v1/cart/items/${encodeURIComponent(itemId)}`, {
-        method: "DELETE",
-      }).catch(() => undefined);
+      useCartStore.getState().setSyncing(true);
+      try {
+        const response = await fetch(`/api/v1/cart/items/${encodeURIComponent(itemId)}`, { method: "DELETE" });
+        if (!response.ok) throw new Error("Failed to remove item");
+      } catch {
+        useCartStore.setState({ items: previousItems });
+        toast({ title: "Could not remove item", description: "Please try again.", variant: "destructive" });
+      } finally {
+        useCartStore.getState().setSyncing(false);
+      }
     }
   };
 
   const handleUpdateQuantity = (itemId: string, nextQty: number) => {
+    if (useCartStore.getState().isSyncing) return;
     const clamped = Math.max(1, Math.min(50, nextQty));
     updateQuantity(itemId, clamped);
     if (!itemId.startsWith("item_")) {
@@ -132,6 +144,7 @@ export function CartDrawer({ freeShippingThresholdCents = FREE_SHIPPING_THRESHOL
                       </div>
                       <button
                         onClick={() => handleRemove(item.itemId)}
+                        disabled={isSyncing}
                         className="text-muted-foreground hover:text-foreground transition-colors p-1"
                         aria-label={`Remove ${item.name} from cart`}
                       >
@@ -142,7 +155,7 @@ export function CartDrawer({ freeShippingThresholdCents = FREE_SHIPPING_THRESHOL
                       <button
                         onClick={() => handleUpdateQuantity(item.itemId, item.quantity - 1)}
                         className="p-1 rounded border border-border hover:bg-secondary transition-colors disabled:opacity-40"
-                        disabled={item.quantity <= 1}
+                        disabled={isSyncing || item.quantity <= 1}
                         aria-label="Decrease quantity"
                       >
                         <Minus className="w-3.5 h-3.5" aria-hidden="true" />
@@ -152,6 +165,7 @@ export function CartDrawer({ freeShippingThresholdCents = FREE_SHIPPING_THRESHOL
                       </span>
                       <button
                         onClick={() => handleUpdateQuantity(item.itemId, item.quantity + 1)}
+                        disabled={isSyncing}
                         className="p-1 rounded border border-border hover:bg-secondary transition-colors"
                         aria-label="Increase quantity"
                       >

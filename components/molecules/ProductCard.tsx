@@ -56,10 +56,11 @@ export function ProductCard({
   const showQuickAdd = !isSoldOut && (Boolean(onQuickAdd) || enableQuickAdd);
 
   const handleQuickAdd = async () => {
-    if (isSoldOut) return;
+    if (isSoldOut || useCartStore.getState().isSyncing) return;
     if (onQuickAdd) {
       onQuickAdd(product.id);
     } else {
+      useCartStore.getState().setSyncing(true);
       addItem({
         productId: product.id,
         variantId: product.defaultVariantId,
@@ -85,7 +86,8 @@ export function ProductCard({
             setCart(data.cartId, data.items);
           }
         })
-        .catch(() => undefined);
+        .catch(() => undefined)
+        .finally(() => useCartStore.getState().setSyncing(false));
     }
     setAdded(true);
     setTimeout(() => setAdded(false), 1400);

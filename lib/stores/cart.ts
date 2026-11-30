@@ -17,6 +17,7 @@ interface CartState {
   cartId: string | null;
   isOpen: boolean;
   isSyncing: boolean;
+  revision: number;
 
   addItem: (item: Omit<CartItem, "itemId">) => void;
   removeItem: (itemId: string) => void;
@@ -49,6 +50,7 @@ export const useCartStore = create<CartState>()(
       cartId: null,
       isOpen: false,
       isSyncing: false,
+      revision: 0,
 
       addItem: (item) =>
         set((state) => {
@@ -64,16 +66,17 @@ export const useCartStore = create<CartState>()(
               ...newItems[existingIndex],
               quantity: newItems[existingIndex].quantity + item.quantity,
             };
-            return { items: newItems };
+            return { items: newItems, revision: state.revision + 1 };
           }
-          return { items: [...state.items, { ...item, itemId: `item_${Date.now()}` }] };
+          return { items: [...state.items, { ...item, itemId: `item_${Date.now()}` }], revision: state.revision + 1 };
         }),
 
       removeItem: (itemId) =>
-        set((state) => ({ items: state.items.filter((i) => i.itemId !== itemId) })),
+        set((state) => ({ items: state.items.filter((i) => i.itemId !== itemId), revision: state.revision + 1 })),
 
       updateQuantity: (itemId, quantity) =>
         set((state) => ({
+          revision: state.revision + 1,
           items: state.items.map((i) =>
             i.itemId === itemId ? { ...i, quantity: Math.max(1, quantity) } : i
           ),
@@ -81,10 +84,11 @@ export const useCartStore = create<CartState>()(
 
       updateConfig: (itemId, config) =>
         set((state) => ({
+          revision: state.revision + 1,
           items: state.items.map((i) => (i.itemId === itemId ? { ...i, config } : i)),
         })),
 
-      clearCart: () => set({ items: [], cartId: null }),
+      clearCart: () => set((state) => ({ items: [], cartId: null, revision: state.revision + 1 })),
 
       setCart: (cartId, items) => set({ cartId, items }),
 

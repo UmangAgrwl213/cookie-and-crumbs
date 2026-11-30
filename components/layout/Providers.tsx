@@ -4,6 +4,7 @@ import { ReactNode, useState } from "react";
 import { ClerkProvider } from "@clerk/nextjs";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { CartProvider } from "@/lib/stores/cart";
+import { CartSync } from "@/components/layout/CartSync";
 import { ToastProvider } from "@/lib/hooks/use-toast";
 
 const clerkKey = process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY ?? "";
@@ -29,7 +30,10 @@ export function Providers({ children }: { children: ReactNode }) {
   const app = (
     <QueryClientProvider client={queryClient}>
       <ToastProvider>
-        <CartProvider>{children}</CartProvider>
+        <CartProvider>
+          <CartSync />
+          {children}
+        </CartProvider>
       </ToastProvider>
     </QueryClientProvider>
   );

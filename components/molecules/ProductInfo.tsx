@@ -80,7 +80,7 @@ export function ProductInfo({ product, rating }: ProductInfoProps) {
     setDetailsOpen((current) => (current === key ? null : key));
 
   const handleAddToCart = async () => {
-    if (soldOut || !allergenAck) return;
+    if (soldOut || !allergenAck || useCartStore.getState().isSyncing) return;
 
     const config = {
       size,
