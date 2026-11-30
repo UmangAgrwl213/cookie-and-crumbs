@@ -1,4 +1,5 @@
 import { Prisma } from "@prisma/client";
+import { unstable_cache } from "next/cache";
 import { prisma } from "@/lib/prisma";
 import type { ProductQuery } from "@/lib/schemas/product";
 
@@ -19,6 +20,7 @@ function toCard(product: ProductCardRecord) {
     slug: product.slug,
     name: product.name,
     priceCents: product.basePriceCents,
+    defaultVariantId: product.variants[0]?.id,
     image: image ? { publicId: image.publicId, alt: image.alt } : undefined,
     badge: (!product.isFeatured && product.sortOrder === 0 && product.isActive
       ? ("new" as const)
@@ -26,64 +28,76 @@ function toCard(product: ProductCardRecord) {
   };
 }
 
-export async function getProducts(query: ProductQuery) {
-  const { category, sort, cursor, limit, priceMin, priceMax } = query;
+export const getProducts = unstable_cache(
+  async (query: ProductQuery) => {
+    const { category, sort, cursor, limit, priceMin, priceMax } = query;
 
-  const where: Prisma.ProductWhereInput = {
-    isActive: true,
-  };
+    const where: Prisma.ProductWhereInput = {
+      isActive: true,
+    };
 
-  if (category && category !== "all") {
-    where.category = { slug: category };
-  }
-  if (priceMin !== undefined || priceMax !== undefined) {
-    where.basePriceCents = {};
-    if (priceMin !== undefined) where.basePriceCents.gte = priceMin;
-    if (priceMax !== undefined) where.basePriceCents.lte = priceMax;
-  }
+    if (category && category !== "all") {
+      where.category = { slug: category };
+    }
+    if (priceMin !== undefined || priceMax !== undefined) {
+      where.basePriceCents = {};
+      if (priceMin !== undefined) where.basePriceCents.gte = priceMin;
+      if (priceMax !== undefined) where.basePriceCents.lte = priceMax;
+    }
 
-  const orderBy: Prisma.ProductOrderByWithRelationInput =
-    sort === "price_asc"
-      ? { basePriceCents: "asc" }
-      : sort === "price_desc"
-        ? { basePriceCents: "desc" }
-        : sort === "newest"
-          ? { createdAt: "desc" }
-          : { isFeatured: "desc" };
+    const orderBy: Prisma.ProductOrderByWithRelationInput =
+      sort === "price_asc"
+        ? { basePriceCents: "asc" }
+        : sort === "price_desc"
+          ? { basePriceCents: "desc" }
+          : sort === "newest"
+            ? { createdAt: "desc" }
+            : { isFeatured: "desc" };
 
-  const products = await prisma.product.findMany({
-    where,
-    include: cardInclude,
-    orderBy,
-    take: limit + 1,
-    ...(cursor ? { skip: 1, cursor: { id: cursor } } : {}),
-  });
+    const products = await prisma.product.findMany({
+      where,
+      include: cardInclude,
+      orderBy,
+      take: limit + 1,
+      ...(cursor ? { skip: 1, cursor: { id: cursor } } : {}),
+    });
 
-  const hasMore = products.length > limit;
-  const page = hasMore ? products.slice(0, limit) : products;
+    const hasMore = products.length > limit;
+    const page = hasMore ? products.slice(0, limit) : products;
 
-  return {
-    products: page.map(toCard),
-    nextCursor: hasMore ? page[page.length - 1]?.id ?? null : null,
-  };
-}
+    return {
+      products: page.map(toCard),
+      nextCursor: hasMore ? page[page.length - 1]?.id ?? null : null,
+    };
+  },
+  ["products-list"],
+  { revalidate: 120, tags: ["catalog"] }
+);
 
-export async function getProductBySlug(slug: string) {
-  const product = await prisma.product.findUnique({
-    where: { slug },
-    include: {
-      category: true,
-      images: { orderBy: { sortOrder: "asc" } },
-      variants: { orderBy: { sortOrder: "asc" } },
-    },
-  });
-  return product;
-}
+export const getProductBySlug = unstable_cache(
+  async (slug: string) => {
+    const product = await prisma.product.findUnique({
+      where: { slug },
+      include: {
+        category: true,
+        images: { orderBy: { sortOrder: "asc" } },
+        variants: { orderBy: { sortOrder: "asc" } },
+      },
+    });
+    return product;
+  },
+  ["product-by-slug"],
+  { revalidate: 120, tags: ["catalog"] }
+);
 
-export async function getRelatedProducts(productId: string, categoryId: string, limit = 4) {
-  return prisma.product.findMany({
-    where: { isActive: true, categoryId, id: { not: productId } },
-    include: cardInclude,
-    take: limit,
-  });
-}
+export const getRelatedProducts = unstable_cache(
+  async (productId: string, categoryId: string, limit = 4) => {
+    return prisma.product.findMany({
+      where: { isActive: true, categoryId, id: { not: productId } },
+      include: cardInclude,
+      take: limit,
+    });
+  },
+  ["related-products"],
+  { revalidate: 120, tags: ["catalog"] }
+);

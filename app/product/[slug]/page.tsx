@@ -1,12 +1,13 @@
 import type { Metadata } from "next";
-import Image from "next/image";
 import Link from "next/link";
+import { unstable_cache } from "next/cache";
 import { notFound } from "next/navigation";
 import { ChevronRight, Star } from "lucide-react";
 import { prisma } from "@/lib/prisma";
 import { getImageUrl } from "@/lib/cloudinary";
 import { getProductBySlug, getRelatedProducts } from "@/lib/services/product";
 import { ProductInfo } from "@/components/molecules/ProductInfo";
+import { ProductGallery } from "@/components/molecules/ProductGallery";
 import { RelatedProducts } from "@/components/molecules/RelatedProducts";
 
 export const revalidate = 300;
@@ -36,34 +37,44 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   };
 }
 
+const getProductReviews = unstable_cache(
+  async (productId: string) => {
+    const [reviews, ratingSummary] = await Promise.all([
+      prisma.review.findMany({
+        where: { productId, status: "APPROVED" },
+        orderBy: { createdAt: "desc" },
+        take: 6,
+        select: {
+          id: true,
+          rating: true,
+          body: true,
+          verifiedPurchase: true,
+          createdAt: true,
+          user: { select: { name: true } },
+        },
+      }),
+      prisma.review.aggregate({
+        where: { productId, status: "APPROVED" },
+        _avg: { rating: true },
+        _count: true,
+      }),
+    ]);
+    return { reviews, ratingSummary };
+  },
+  ["product-reviews"],
+  { revalidate: 120, tags: ["catalog"] }
+);
+
 export default async function ProductPage({ params }: PageProps) {
   const { slug } = await params;
 
   const product = await getProductBySlug(slug);
   if (!product || !product.isActive) notFound();
 
-  const [related, reviews] = await Promise.all([
+  const [related, { reviews, ratingSummary }] = await Promise.all([
     getRelatedProducts(product.id, product.categoryId, 4),
-    prisma.review.findMany({
-      where: { productId: product.id, status: "APPROVED" },
-      orderBy: { createdAt: "desc" },
-      take: 6,
-      select: {
-        id: true,
-        rating: true,
-        body: true,
-        verifiedPurchase: true,
-        createdAt: true,
-        user: { select: { name: true } },
-      },
-    }),
+    getProductReviews(product.id),
   ]);
-
-  const ratingSummary = await prisma.review.aggregate({
-    where: { productId: product.id, status: "APPROVED" },
-    _avg: { rating: true },
-    _count: true,
-  });
 
   const primaryImage = product.images[0];
 
@@ -98,40 +109,7 @@ export default async function ProductPage({ params }: PageProps) {
 
       <div className="container-tight py-8">
         <div className="grid grid-cols-1 gap-10 lg:grid-cols-2">
-          <div className="flex flex-col gap-4">
-            {primaryImage ? (
-              <div className="product-tile overflow-hidden">
-                <Image
-                  src={getImageUrl(primaryImage.publicId, { width: 1000, height: 1000, crop: "fill" })}
-                  alt={primaryImage.alt}
-                  width={1000}
-                  height={1000}
-                  priority
-                  placeholder={primaryImage.blurDataUrl ? "blur" : "empty"}
-                  blurDataURL={primaryImage.blurDataUrl || undefined}
-                  className="aspect-square w-full object-cover"
-                />
-              </div>
-            ) : (
-              <div className="aspect-square w-full rounded-md bg-muted" />
-            )}
-
-            {product.images.length > 1 && (
-              <div className="grid grid-cols-4 gap-4">
-                {product.images.slice(1).map((image) => (
-                  <div key={image.id} className="product-tile overflow-hidden">
-                    <Image
-                      src={getImageUrl(image.publicId, { width: 300, height: 300, crop: "fill" })}
-                      alt={image.alt}
-                      width={300}
-                      height={300}
-                      className="aspect-square w-full object-cover transition-transform duration-500 hover:scale-[1.03]"
-                    />
-                  </div>
-                ))}
-              </div>
-            )}
-          </div>
+          <ProductGallery images={product.images} />
 
           <ProductInfo
             product={{
