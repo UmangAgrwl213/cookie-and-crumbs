@@ -9,6 +9,7 @@ export const imageSchema = z.object({
 });
 
 export const productQuerySchema = z.object({
+  q: z.string().trim().max(100).optional(),
   category: z.string().optional(),
   flavor: z.string().optional(),
   occasion: z.string().optional(),

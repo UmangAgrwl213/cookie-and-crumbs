@@ -30,11 +30,19 @@ function toCard(product: ProductCardRecord) {
 
 export const getProducts = unstable_cache(
   async (query: ProductQuery) => {
-    const { category, sort, cursor, limit, priceMin, priceMax } = query;
+    const { q, category, sort, cursor, limit, priceMin, priceMax } = query;
 
     const where: Prisma.ProductWhereInput = {
       isActive: true,
     };
+
+    if (q) {
+      where.OR = [
+        { name: { contains: q, mode: "insensitive" } },
+        { description: { contains: q, mode: "insensitive" } },
+        { category: { name: { contains: q, mode: "insensitive" } } },
+      ];
+    }
 
     if (category && category !== "all") {
       where.category = { slug: category };

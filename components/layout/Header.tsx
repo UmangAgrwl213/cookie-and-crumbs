@@ -7,6 +7,7 @@ import { cn } from "@/lib/utils";
 import { useCartStore } from "@/lib/stores/cart";
 import { MegaNav } from "./MegaNav";
 import { AnnouncementBar } from "./AnnouncementBar";
+import { SearchDialog } from "./SearchDialog";
 
 interface HeaderProps {
   categories: {
@@ -148,32 +149,11 @@ export function Header({ categories, activeCategory }: HeaderProps) {
         </div>
       )}
 
-      {searchOpen && (
-        <div className="fixed inset-0 z-50 bg-[#FAF4EA] animate-fade-in md:hidden" role="dialog" aria-modal="true" aria-label="Search">
-          <div className="container-tight pt-16 pb-8">
-            <div className="flex items-center gap-2 mb-6">
-              <button
-                onClick={() => setSearchOpen(false)}
-                className="p-2 rounded-md hover:bg-muted focus-visible:ring-2"
-                aria-label="Close search"
-              >
-                <X className="w-6 h-6" aria-hidden="true" />
-              </button>
-              <div className="flex-1 relative">
-                <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-muted-foreground" aria-hidden="true" />
-                <input
-                  type="search"
-                  placeholder="Search cakes, pastries, cookies…"
-                  className="w-full h-12 pl-12 pr-4 rounded-lg border border-input bg-background text-lg focus-visible:ring-2"
-                  autoFocus
-                  aria-label="Search products"
-                />
-              </div>
-            </div>
-            <p className="text-center text-muted-foreground">Search results would appear here (Algolia integration)</p>
-          </div>
-        </div>
-      )}
+      <SearchDialog
+        open={searchOpen}
+        onClose={() => setSearchOpen(false)}
+        categories={categories}
+      />
     </header>
   );
 }
