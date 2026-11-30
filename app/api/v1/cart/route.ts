@@ -9,7 +9,7 @@ export async function GET() {
   const userId = await getOrSyncDbUserId();
   const sessionId = userId ? undefined : await getOrCreateSessionId();
   const cart = await getCart(userId, sessionId);
-  return NextResponse.json(cart);
+  return NextResponse.json(cart, { headers: { "Cache-Control": "private, no-store" } });
 }
 
 export async function POST(request: Request) {

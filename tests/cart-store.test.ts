@@ -14,6 +14,10 @@ vi.hoisted(() => {
   });
 });
 
+function deleted(itemId: string, cartId = "cart-a") {
+  return Response.json({ ok: true, itemId, cartId });
+}
+
 describe("cart revisions", () => {
   beforeEach(() => {
     useCartStore.setState({ items: [], cartId: null, revision: 0, pendingRemovals: {} });
@@ -37,7 +41,7 @@ describe("cart revisions", () => {
 
     const fetch = vi.fn()
       .mockResolvedValueOnce(new Response(null, { status: 503 }))
-      .mockResolvedValueOnce(new Response(null, { status: 204 }));
+      .mockResolvedValueOnce(deleted(item.itemId));
     vi.stubGlobal("fetch", fetch);
     await expect(saveCartRemoval(item.itemId)).rejects.toThrow();
 
@@ -67,17 +71,36 @@ describe("cart revisions", () => {
     let finishDelete!: (response: Response) => void;
     const lastDelete = new Promise<Response>((resolve) => { finishDelete = resolve; });
     const fetch = vi.fn()
-      .mockResolvedValueOnce(new Response(null, { status: 204 }))
+      .mockResolvedValueOnce(deleted(removed.itemId))
       .mockReturnValueOnce(lastDelete)
       .mockResolvedValueOnce(Response.json({ cartId: "cart-a", items: [added] }));
     vi.stubGlobal("fetch", fetch);
 
     const save = saveCartAddition("cart-a", { productId: added.productId, quantity: 1 });
     expect(fetch.mock.calls.map(([, request]) => request.method)).toEqual(["DELETE", "DELETE"]);
-    finishDelete(new Response(null, { status: 204 }));
+    finishDelete(deleted(otherRemoved.itemId));
     await save;
 
     expect(fetch.mock.calls.map(([, request]) => request.method)).toEqual(["DELETE", "DELETE", "POST"]);
     expect(useCartStore.getState().items).toEqual([added]);
+  });
+
+  it("keeps the removal pending when deletion returns HTML or confirms a different cart", async () => {
+    const item = { itemId: "old-cake", productId: "cake", name: "Cake", quantity: 1, unitPriceCents: 100 };
+    const { setCart, removeItem } = useCartStore.getState();
+    setCart("cart-a", [item]);
+    removeItem(item.itemId);
+    const fetch = vi.fn()
+      .mockResolvedValueOnce(new Response("<html>Sign in</html>"))
+      .mockResolvedValueOnce(deleted(item.itemId, "cart-b"));
+    vi.stubGlobal("fetch", fetch);
+
+    await expect(saveCartRemoval(item.itemId)).rejects.toThrow();
+    await expect(saveCartAddition("cart-a", { productId: "pistachio", quantity: 1 })).rejects.toThrow();
+    expect(fetch.mock.calls.map(([, request]) => request.method)).toEqual(["DELETE", "DELETE"]);
+    expect(fetch.mock.calls[0][1]).toMatchObject({ redirect: "error", headers: { "X-Cart-Id": "cart-a" } });
+    expect(useCartStore.getState().pendingRemovals).toEqual({ [item.itemId]: "cart-a" });
+    setCart("cart-a", [item]);
+    expect(useCartStore.getState().items).toEqual([]);
   });
 });

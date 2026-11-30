@@ -22,6 +22,7 @@ interface CartState {
 
   addItem: (item: Omit<CartItem, "itemId">) => void;
   removeItem: (itemId: string) => void;
+  assignRemovalCart: (itemId: string, cartId: string) => void;
   confirmRemoval: (itemId: string) => void;
   updateQuantity: (itemId: string, quantity: number) => void;
   updateConfig: (itemId: string, config: Record<string, unknown>) => void;
@@ -81,6 +82,11 @@ export const useCartStore = create<CartState>()(
           pendingRemovals: itemId.startsWith("item_")
             ? state.pendingRemovals
             : { ...state.pendingRemovals, [itemId]: state.cartId },
+        })),
+
+      assignRemovalCart: (itemId, cartId) =>
+        set((state) => ({
+          pendingRemovals: { ...state.pendingRemovals, [itemId]: cartId },
         })),
 
       confirmRemoval: (itemId) =>

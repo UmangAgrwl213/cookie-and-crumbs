@@ -2,8 +2,8 @@
 
 import { useEffect, useRef } from "react";
 import { useAuth } from "@clerk/nextjs";
-import { retryCartRemovals } from "@/lib/cart-removal";
-import { type CartItem, useCartStore } from "@/lib/stores/cart";
+import { fetchCartSnapshot, retryCartRemovals } from "@/lib/cart-removal";
+import { useCartStore } from "@/lib/stores/cart";
 
 export function AuthenticatedCartSync() {
   const { isLoaded, userId } = useAuth();
@@ -33,9 +33,7 @@ export function CartSync({ isLoaded = true, ownerId = null }: {
       ownsSync = true;
       useCartStore.getState().setSyncing(true);
       try {
-        const response = await fetch("/api/v1/cart", { signal: controller.signal });
-        if (!response.ok) return;
-        const data: { cartId: string; items: CartItem[] } = await response.json();
+        const data = await fetchCartSnapshot(controller.signal);
         const state = useCartStore.getState();
         if (controller.signal.aborted || state.revision !== revision) return;
 

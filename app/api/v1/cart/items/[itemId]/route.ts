@@ -44,7 +44,7 @@ export async function PATCH(request: NextRequest, { params }: { params: Params }
   }
 }
 
-export async function DELETE(_request: NextRequest, { params }: { params: Params }) {
+export async function DELETE(request: NextRequest, { params }: { params: Params }) {
   const { itemId } = await params;
   try {
     const userId = await getOrSyncDbUserId();
@@ -53,10 +53,20 @@ export async function DELETE(_request: NextRequest, { params }: { params: Params
       return NextResponse.json({ error: { code: "NOT_FOUND", message: "Cart session not found" } }, { status: 404 });
     }
 
-    await prisma.cartItem.deleteMany({
-      where: { id: itemId, cart: userId ? { userId } : { sessionId } },
+    const owner = userId ? { userId } : { sessionId };
+    const cart = await prisma.cart.findUnique({
+      where: owner,
+      select: { id: true },
     });
-    return NextResponse.json({ ok: true });
+    const expectedCartId = request.headers.get("x-cart-id");
+    if (!cart || (expectedCartId && expectedCartId !== cart.id)) {
+      return NextResponse.json({ error: { code: "CART_CHANGED", message: "The active cart has changed" } }, { status: 409 });
+    }
+
+    await prisma.cartItem.deleteMany({
+      where: { id: itemId, cart: { id: cart.id, ...owner } },
+    });
+    return NextResponse.json({ ok: true, cartId: cart.id, itemId });
   } catch {
     return NextResponse.json({ error: { code: "INTERNAL", message: "Could not remove cart item" } }, { status: 500 });
   }
