@@ -5,6 +5,7 @@ import { Providers } from "@/components/layout/Providers";
 import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
 import { CartDrawer } from "@/components/molecules/CartDrawer";
+import { LoginPromptModal } from "@/components/molecules/LoginPromptModal";
 import { Toaster } from "@/components/atoms/Toaster";
 import "./globals.css";
 
@@ -32,7 +33,7 @@ export const metadata: Metadata = {
   metadataBase: new URL(process.env.NEXT_PUBLIC_APP_URL ?? "http://localhost:3000"),
   openGraph: {
     type: "website",
-    locale: "en_US",
+    locale: "en_IN",
     siteName: "Cookie & Crumbs",
     images: [{ url: "/og-image.jpg", width: 1200, height: 630, alt: "Cookie & Crumbs" }],
   },
@@ -50,11 +51,12 @@ export const viewport: Viewport = {
 };
 
 const NAV_CATEGORIES: { slug: string; name: string }[] = [
+  { slug: "all", name: "All Menu" },
   { slug: "cakes", name: "Cakes" },
-  { slug: "pastries", name: "Pastries" },
   { slug: "cookies", name: "Cookies" },
-  { slug: "seasonal", name: "Seasonal" },
-  { slug: "gifts", name: "Gifts" },
+  { slug: "pastries", name: "Pastries" },
+  { slug: "preserves", name: "Preserves" },
+  { slug: "gift-boxes", name: "Gift Boxes" },
 ];
 
 export default function RootLayout({ children }: { children: ReactNode }) {
@@ -77,6 +79,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
           <main id="main-content">{children}</main>
           <Footer newsletterAction="/api/newsletter" />
           <CartDrawer />
+          <LoginPromptModal />
           <Toaster />
         </Providers>
       </body>

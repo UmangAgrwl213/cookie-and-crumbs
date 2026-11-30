@@ -1,4 +1,4 @@
-﻿import { NextRequest, NextResponse } from "next/server";
+import { NextRequest, NextResponse } from "next/server";
 import { clerkMiddleware, createRouteMatcher } from "@clerk/nextjs/server";
 
 const clerkKey = process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY ?? "";
@@ -8,14 +8,26 @@ const hasValidClerk =
 
 const isPublicRoute = createRouteMatcher([
   "/",
+  "/sign-in(.*)",
+  "/sign-up(.*)",
   "/category(.*)",
   "/product(.*)",
   "/about",
   "/contact",
   "/blog(.*)",
   "/faq",
+  "/shipping",
+  "/returns",
+  "/locations",
+  "/wholesale",
+  "/careers",
+  "/press",
+  "/custom",
+  "/gift-cards",
   "/privacy",
   "/terms",
+  "/cookies",
+  "/accessibility",
   "/api/webhooks(.*)",
 ]);
 

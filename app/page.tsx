@@ -1,60 +1,78 @@
+import { unstable_cache } from "next/cache";
+import { prisma } from "@/lib/prisma";
 import { Hero } from "@/components/molecules/Hero";
 import { FeaturedCollection } from "@/components/molecules/FeaturedCollection";
 import { StoryStrip } from "@/components/molecules/StoryStrip";
 import { ReviewCarousel } from "@/components/molecules/ReviewCarousel";
 
-const REVIEWS = [
+export const revalidate = 120;
+
+const getHomepageReviews = unstable_cache(
+  async () => {
+    return prisma.review
+      .findMany({
+        where: { status: "APPROVED" },
+        orderBy: { createdAt: "desc" },
+        take: 8,
+        select: {
+          rating: true,
+          body: true,
+          verifiedPurchase: true,
+          user: { select: { name: true } },
+        },
+      })
+      .catch(() => []);
+  },
+  ["homepage-reviews"],
+  { revalidate: 120, tags: ["catalog"] }
+);
+
+const FALLBACK_REVIEWS = [
   {
-    author: "Mira S.",
+    author: "Ananya S.",
     rating: 5 as const,
-    body: "The salted caramel financiers are unreal — delicate crumb, not overly sweet, and they arrived perfectly fresh.",
+    body: "Hard to believe everything is 100% eggless — the classic chocolate chip cookies have the best molten centre in town.",
     verifiedPurchase: true,
   },
   {
-    author: "Daniel K.",
+    author: "Rohan K.",
     rating: 5 as const,
-    body: "Ordered a custom birthday cake for my wife. It looked even better than the photos and tasted incredible. Worth every penny.",
+    body: "Ordered the burnt sugar cheesecake for a Diwali dinner. Rich, caramelized, and zero compromise on texture.",
     verifiedPurchase: true,
   },
   {
-    author: "Aisha R.",
-    rating: 4 as const,
-    body: "The pistachio croissants sell out for a reason. A little pricier than the corner bakery, but you can taste why.",
-    verifiedPurchase: true,
-  },
-  {
-    author: "Tomás G.",
+    author: "Meera R.",
     rating: 5 as const,
-    body: "Delivery was on time, packaging was beautiful, and the dark chocolate raspberry cake was a showstopper.",
-    verifiedPurchase: true,
-  },
-  {
-    author: "Priya V.",
-    rating: 5 as const,
-    body: "Finally a bakery that takes dietary needs seriously — the nut-free options are genuinely delicious, not a consolation prize.",
-    verifiedPurchase: true,
-  },
-  {
-    author: "Lena W.",
-    rating: 5 as const,
-    body: "Bought a gift box for a friend's housewarming. The presentation alone stole the show. Will absolutely be ordering again.",
+    body: "The laminated morning buns sell out for a reason. Crisp edges, soft spiced crumb, and completely egg-free.",
     verifiedPurchase: true,
   },
 ];
 
-export default function HomePage() {
+export default async function HomePage() {
+  const dbReviews = await getHomepageReviews();
+
+  const reviews =
+    dbReviews.length > 0
+      ? dbReviews.map((r) => ({
+          author: r.user.name ?? "Verified Guest",
+          rating: Math.min(5, Math.max(1, r.rating)) as 1 | 2 | 3 | 4 | 5,
+          body: r.body,
+          verifiedPurchase: r.verifiedPurchase,
+        }))
+      : FALLBACK_REVIEWS;
+
   return (
     <>
       <Hero
         media={{ publicId: "hero/signature-cake", alt: "Signature chocolate layer cake with fresh raspberries" }}
         heading="Cookie & Crumbs"
-        subheading="Artisanal cakes, pastries, and cookies — crafted by hand, delivered with care."
+        subheading="100% eggless artisanal cakes, pastries, and cookies — crafted by hand, delivered with care."
         primaryCta={{ label: "Explore the Menu", href: "/category/all" }}
         secondaryCta={{ label: "Custom Cake Orders", href: "/custom" }}
       />
       <FeaturedCollection />
       <StoryStrip />
-      <ReviewCarousel reviews={REVIEWS} />
+      <ReviewCarousel reviews={reviews} />
     </>
   );
 }

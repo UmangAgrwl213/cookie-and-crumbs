@@ -1,0 +1,40 @@
+import Link from "next/link";
+import { SignUp } from "@clerk/nextjs";
+import { Button } from "@/components/atoms/Button";
+
+const clerkKey = process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY ?? "";
+const hasValidClerk =
+  (clerkKey.startsWith("pk_test_") || clerkKey.startsWith("pk_live_")) &&
+  !clerkKey.includes("placeholder");
+
+export default function SignUpPage() {
+  return (
+    <div className="container-tight py-16 flex flex-col items-center justify-center min-h-[65vh]">
+      {hasValidClerk ? (
+        <SignUp
+          path="/sign-up"
+          routing="path"
+          signInUrl="/sign-in"
+          forceRedirectUrl="/account"
+        />
+      ) : (
+        <div className="w-full max-w-md rounded-2xl border border-border bg-card p-8 shadow-sm text-center space-y-4">
+          <h1 className="font-display text-3xl font-medium">Create Account</h1>
+          <p className="text-sm text-muted-foreground">
+            Add your Clerk keys to{" "}
+            <code className="rounded bg-muted px-1.5 py-0.5 font-mono text-xs">.env.local</code>{" "}
+            and enable Google in Clerk&rsquo;s Social Connections to allow customer sign-ups.
+          </p>
+          <div className="pt-2 flex justify-center gap-3">
+            <Button asChild>
+              <Link href="/account">Preview Account Page</Link>
+            </Button>
+            <Button asChild variant="outline">
+              <Link href="/">Back Home</Link>
+            </Button>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
